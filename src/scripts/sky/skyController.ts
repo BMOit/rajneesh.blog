@@ -4,8 +4,7 @@ import type { CloudState, SkyPalette, SkyRenderer, SkySceneState, StarState } fr
 import { WebGLSkyRenderer } from './webglRenderer';
 
 type DragItem =
-	| { kind: 'sun'; handle: HTMLButtonElement }
-	| { kind: 'moon'; handle: HTMLButtonElement }
+	| { kind: 'celestial'; handle: HTMLButtonElement }
 	| { kind: 'cloud'; cloud: CloudState; handle: HTMLButtonElement }
 	| { kind: 'star'; star: StarState; handle: HTMLButtonElement };
 
@@ -56,8 +55,7 @@ export class SkyController {
 	private height = 1;
 	private dpr = 1;
 
-	private sunHandle!: HTMLButtonElement;
-	private moonHandle!: HTMLButtonElement;
+	private celestialHandle!: HTMLButtonElement;
 	private cloudHandles = new Map<string, HTMLButtonElement>();
 	private starHandles = new Map<string, HTMLButtonElement>();
 
@@ -70,8 +68,7 @@ export class SkyController {
 	private needsRender = true;
 	private destroyed = false;
 	private lastTone: 'light' | 'dark' | null = null;
-	private lastSunVisible: boolean | null = null;
-	private lastMoonVisible: boolean | null = null;
+	private lastCelestialPhase: 'sun' | 'transition' | 'moon' | null = null;
 	private lastStarsVisible: boolean | null = null;
 	private liveClearTimer = 0;
 
@@ -127,15 +124,15 @@ export class SkyController {
 	private buildHandles(): void {
 		const frag = document.createDocumentFragment();
 
-		// Sun handle
-		this.sunHandle = this.createHandle('sky-handle sky-handle--sun', 'Sun. Drag or use arrow keys to move.', 2);
-		this.wireHandleEvents(this.sunHandle, () => ({ kind: 'sun', handle: this.sunHandle }));
-		frag.appendChild(this.sunHandle);
-
-		// Moon handle
-		this.moonHandle = this.createHandle('sky-handle sky-handle--moon', 'Moon. Drag or use arrow keys to move.', 2);
-		this.wireHandleEvents(this.moonHandle, () => ({ kind: 'moon', handle: this.moonHandle }));
-		frag.appendChild(this.moonHandle);
+		// Single shared celestial handle for both Sun and Moon (prioritized over translucent clouds overlapping it)
+		this.celestialHandle = this.createHandle(
+			'sky-handle sky-handle--celestial is-active',
+			'Sun. Drag or use arrow keys to move.',
+			4
+		);
+		this.celestialHandle.dataset.skyCelestial = 'true';
+		this.wireHandleEvents(this.celestialHandle, () => ({ kind: 'celestial', handle: this.celestialHandle }));
+		frag.appendChild(this.celestialHandle);
 
 		// Cloud handles (far depth behind sun/moon, mid/near in front)
 		for (const cloud of this.state.clouds) {
@@ -281,10 +278,8 @@ export class SkyController {
 
 	private isItemInteractive(item: DragItem): boolean {
 		switch (item.kind) {
-			case 'sun':
-				return this.palette.sunAlpha >= 0.08;
-			case 'moon':
-				return this.palette.moonAlpha >= 0.08;
+			case 'celestial':
+				return true;
 			case 'star':
 				return this.palette.starAlpha >= 0.14;
 			case 'cloud':
@@ -294,10 +289,8 @@ export class SkyController {
 
 	private getItemKey(item: DragItem): string {
 		switch (item.kind) {
-			case 'sun':
-				return 'sun';
-			case 'moon':
-				return 'moon';
+			case 'celestial':
+				return 'celestial';
 			case 'cloud':
 				return item.cloud.id;
 			case 'star':
@@ -307,10 +300,8 @@ export class SkyController {
 
 	private getItemNormalizedPos(item: DragItem): { nx: number; ny: number } {
 		switch (item.kind) {
-			case 'sun':
-				return { nx: this.state.sun.nx, ny: this.state.sun.ny };
-			case 'moon':
-				return { nx: this.state.moon.nx, ny: this.state.moon.ny };
+			case 'celestial':
+				return { nx: this.state.celestial.nx, ny: this.state.celestial.ny };
 			case 'cloud':
 				return { nx: item.cloud.nx, ny: item.cloud.ny };
 			case 'star':
@@ -320,13 +311,9 @@ export class SkyController {
 
 	private setItemNormalizedPos(item: DragItem, nx: number, ny: number): void {
 		switch (item.kind) {
-			case 'sun':
-				this.state.sun.nx = nx;
-				this.state.sun.ny = ny;
-				break;
-			case 'moon':
-				this.state.moon.nx = nx;
-				this.state.moon.ny = ny;
+			case 'celestial':
+				this.state.celestial.nx = nx;
+				this.state.celestial.ny = ny;
 				break;
 			case 'cloud':
 				item.cloud.nx = nx;
@@ -341,15 +328,10 @@ export class SkyController {
 
 	private commitItemInteraction(item: DragItem, nx: number, ny: number): void {
 		switch (item.kind) {
-			case 'sun':
-				this.state.sun.dragged = true;
-				this.state.sun.nx = nx;
-				this.state.sun.ny = ny;
-				break;
-			case 'moon':
-				this.state.moon.dragged = true;
-				this.state.moon.nx = nx;
-				this.state.moon.ny = ny;
+			case 'celestial':
+				this.state.celestial.dragged = true;
+				this.state.celestial.nx = nx;
+				this.state.celestial.ny = ny;
 				break;
 			case 'cloud':
 				item.cloud.pinned = true;
@@ -371,12 +353,9 @@ export class SkyController {
 	private clampPxToBounds(item: DragItem, px: number, py: number): { nx: number; ny: number } {
 		let padX = 28;
 		let padY = 28;
-		if (item.kind === 'sun') {
-			padX = this.state.sun.radiusPx * 0.7;
-			padY = this.state.sun.radiusPx * 0.7;
-		} else if (item.kind === 'moon') {
-			padX = this.state.moon.radiusPx * 0.7;
-			padY = this.state.moon.radiusPx * 0.7;
+		if (item.kind === 'celestial') {
+			padX = this.state.celestial.radiusPx * 0.7;
+			padY = this.state.celestial.radiusPx * 0.7;
 		} else if (item.kind === 'cloud') {
 			const { width: cw, height: ch } = computeCloudSize(item.cloud, this.width);
 			padX = Math.min(cw * 0.2, 48);
@@ -397,13 +376,13 @@ export class SkyController {
 	private announceMoved(item: DragItem): void {
 		if (!this.liveRegion) return;
 		const label =
-			item.kind === 'sun'
-				? 'Sun moved'
-				: item.kind === 'moon'
+			item.kind === 'celestial'
+				? this.palette.celestialMorph >= 0.5
 					? 'Moon moved'
-					: item.kind === 'cloud'
-						? 'Cloud moved'
-						: 'Star moved';
+					: 'Sun moved'
+				: item.kind === 'cloud'
+					? 'Cloud moved'
+					: 'Star moved';
 		this.setLiveText(label);
 	}
 
@@ -468,26 +447,15 @@ export class SkyController {
 
 		const entries: ResetTweenEntry[] = [
 			{
-				getPos: () => ({ nx: this.state.sun.nx, ny: this.state.sun.ny }),
+				getPos: () => ({ nx: this.state.celestial.nx, ny: this.state.celestial.ny }),
 				setPos: (nx, ny) => {
-					this.state.sun.nx = nx;
-					this.state.sun.ny = ny;
+					this.state.celestial.nx = nx;
+					this.state.celestial.ny = ny;
 				},
-				fromNx: this.state.sun.nx,
-				fromNy: this.state.sun.ny,
-				toNx: this.state.sun.defaultNx,
-				toNy: this.state.sun.defaultNy,
-			},
-			{
-				getPos: () => ({ nx: this.state.moon.nx, ny: this.state.moon.ny }),
-				setPos: (nx, ny) => {
-					this.state.moon.nx = nx;
-					this.state.moon.ny = ny;
-				},
-				fromNx: this.state.moon.nx,
-				fromNy: this.state.moon.ny,
-				toNx: this.state.moon.defaultNx,
-				toNy: this.state.moon.defaultNy,
+				fromNx: this.state.celestial.nx,
+				fromNy: this.state.celestial.ny,
+				toNx: this.state.celestial.defaultNx,
+				toNy: this.state.celestial.defaultNy,
 			},
 		];
 
@@ -534,8 +502,7 @@ export class SkyController {
 
 	private finishReset(): void {
 		this.resetTween = null;
-		this.state.sun.dragged = false;
-		this.state.moon.dragged = false;
+		this.state.celestial.dragged = false;
 		for (const cloud of this.state.clouds) cloud.pinned = false;
 		for (const star of this.state.stars) star.dragged = false;
 		this.state.hasCustomArrangement = false;
@@ -554,13 +521,13 @@ export class SkyController {
 		this.renderer?.resize(this.width, this.height, this.dpr);
 
 		// Keep all manually placed items inside viewport bounds after resize
-		const sunC = this.clampPxToBounds({ kind: 'sun', handle: this.sunHandle }, this.state.sun.nx * this.width, this.state.sun.ny * this.height);
-		this.state.sun.nx = sunC.nx;
-		this.state.sun.ny = sunC.ny;
-
-		const moonC = this.clampPxToBounds({ kind: 'moon', handle: this.moonHandle }, this.state.moon.nx * this.width, this.state.moon.ny * this.height);
-		this.state.moon.nx = moonC.nx;
-		this.state.moon.ny = moonC.ny;
+		const celC = this.clampPxToBounds(
+			{ kind: 'celestial', handle: this.celestialHandle },
+			this.state.celestial.nx * this.width,
+			this.state.celestial.ny * this.height
+		);
+		this.state.celestial.nx = celC.nx;
+		this.state.celestial.ny = celC.ny;
 
 		for (const cloud of this.state.clouds) {
 			if (cloud.pinned) {
@@ -591,19 +558,15 @@ export class SkyController {
 	};
 
 	private syncHandleSizes(): void {
-		const sunSize = Math.round(this.state.sun.radiusPx * 2.15);
-		this.sunHandle.style.width = `${sunSize}px`;
-		this.sunHandle.style.height = `${sunSize}px`;
-
-		const moonSize = Math.round(this.state.moon.radiusPx * 2.15);
-		this.moonHandle.style.width = `${moonSize}px`;
-		this.moonHandle.style.height = `${moonSize}px`;
+		const celestialSize = Math.round(this.state.celestial.radiusPx * 2.15);
+		this.celestialHandle.style.width = `${celestialSize}px`;
+		this.celestialHandle.style.height = `${celestialSize}px`;
 
 		for (const cloud of this.state.clouds) {
 			const handle = this.cloudHandles.get(cloud.id);
 			if (!handle) continue;
 			const { width: cw, height: ch } = computeCloudSize(cloud, this.width);
-			// Core handle sits strictly inside the cloud body so outer wisps never steal Sun/Moon clicks
+			// Core handle sits strictly inside the cloud body so outer wisps never steal celestial clicks
 			handle.style.width = `${Math.round(cw * 0.56)}px`;
 			handle.style.height = `${Math.round(ch * 0.44)}px`;
 		}
@@ -616,8 +579,11 @@ export class SkyController {
 	}
 
 	private syncAllHandlePositions(): void {
-		this.positionHandle({ kind: 'sun', handle: this.sunHandle }, this.state.sun.nx, this.state.sun.ny);
-		this.positionHandle({ kind: 'moon', handle: this.moonHandle }, this.state.moon.nx, this.state.moon.ny);
+		this.positionHandle(
+			{ kind: 'celestial', handle: this.celestialHandle },
+			this.state.celestial.nx,
+			this.state.celestial.ny
+		);
 		for (const cloud of this.state.clouds) {
 			const handle = this.cloudHandles.get(cloud.id);
 			if (handle) this.positionHandle({ kind: 'cloud', cloud, handle }, cloud.nx, cloud.ny);
@@ -640,20 +606,23 @@ export class SkyController {
 			document.body.dataset.skyTone = tone;
 		}
 
-		const sunVis = this.palette.sunAlpha >= 0.08;
-		if (sunVis !== this.lastSunVisible) {
-			this.lastSunVisible = sunVis;
-			this.sunHandle.classList.toggle('is-active', sunVis);
-			this.sunHandle.tabIndex = sunVis ? 0 : -1;
-			this.sunHandle.setAttribute('aria-hidden', sunVis ? 'false' : 'true');
-		}
-
-		const moonVis = this.palette.moonAlpha >= 0.08;
-		if (moonVis !== this.lastMoonVisible) {
-			this.lastMoonVisible = moonVis;
-			this.moonHandle.classList.toggle('is-active', moonVis);
-			this.moonHandle.tabIndex = moonVis ? 0 : -1;
-			this.moonHandle.setAttribute('aria-hidden', moonVis ? 'false' : 'true');
+		const phase: 'sun' | 'transition' | 'moon' =
+			this.palette.celestialMorph < 0.25
+				? 'sun'
+				: this.palette.celestialMorph > 0.75
+					? 'moon'
+					: 'transition';
+		if (phase !== this.lastCelestialPhase) {
+			this.lastCelestialPhase = phase;
+			this.celestialHandle.dataset.celestialPhase = phase;
+			this.celestialHandle.setAttribute(
+				'aria-label',
+				phase === 'sun'
+					? 'Sun. Drag or use arrow keys to move.'
+					: phase === 'moon'
+						? 'Moon. Drag or use arrow keys to move.'
+						: 'Sun transitioning to moon. Drag or use arrow keys to move.'
+			);
 		}
 
 		const starsVis = this.palette.starAlpha >= 0.14;
@@ -811,8 +780,7 @@ export class SkyController {
 	}
 
 	private findItemByKey(key: string): DragItem | null {
-		if (key === 'sun') return { kind: 'sun', handle: this.sunHandle };
-		if (key === 'moon') return { kind: 'moon', handle: this.moonHandle };
+		if (key === 'celestial') return { kind: 'celestial', handle: this.celestialHandle };
 		for (const cloud of this.state.clouds) {
 			if (cloud.id === key) {
 				const handle = this.cloudHandles.get(cloud.id);

@@ -1,15 +1,6 @@
 export type SkyLayerDepth = 0 | 1 | 2; // 0 = behind sun/moon, 1 = mid-front, 2 = foreground
 
-export interface SunState {
-	nx: number;
-	ny: number;
-	defaultNx: number;
-	defaultNy: number;
-	radiusPx: number;
-	dragged: boolean;
-}
-
-export interface MoonState {
+export interface CelestialState {
 	nx: number;
 	ny: number;
 	defaultNx: number;
@@ -58,8 +49,7 @@ export interface SkySceneState {
 	paused: boolean;
 	reducedMotion: boolean;
 	hasCustomArrangement: boolean;
-	sun: SunState;
-	moon: MoonState;
+	celestial: CelestialState;
 	clouds: CloudState[];
 	stars: StarState[];
 }
@@ -82,6 +72,7 @@ export interface SkyPalette {
 	sunAlpha: number;
 	sunWarmth: number;
 	moonAlpha: number;
+	celestialMorph: number; // 0 = sun, 1 = moon (smoothly crossfades in place)
 	starAlpha: number;
 	cloudAlphaScale: number;
 	horizonHazeAlpha: number;

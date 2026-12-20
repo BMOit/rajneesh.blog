@@ -309,7 +309,12 @@ body.has-sky.sky-dragging * {
 }
 
 body.has-sky header {
-  background: transparent;
+  background: linear-gradient(
+    180deg,
+    rgba(232, 243, 255, 0.34) 0%,
+    rgba(232, 243, 255, 0.14) 58%,
+    rgba(232, 243, 255, 0) 100%
+  );
   position: relative;
   z-index: 10;
   pointer-events: none;
@@ -320,6 +325,7 @@ body.has-sky header .internal-links a,
 body.has-sky header .social-links a {
   pointer-events: auto;
   color: rgb(var(--black));
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.35);
 }
 
 body.has-sky main {
@@ -333,6 +339,7 @@ body.has-sky main {
 body.has-sky main > h1,
 body.has-sky main > p:not(.sky-scroll-cue) {
   pointer-events: auto;
+  width: fit-content;
   color: #161e2e;
   text-shadow: 0 1px 16px rgba(255, 255, 255, 0.25);
 }

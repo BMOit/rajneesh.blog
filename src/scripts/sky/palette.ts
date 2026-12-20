@@ -79,8 +79,8 @@ const SKY_KEYFRAMES: SkyKeyframe[] = [
 		cloudMid: rgb('#f3f7fc'),
 		cloudShadow: rgb('#c5d8eb'),
 		cloudRim: rgb('#fffef7'),
-		sunCore: rgb('#fffef6'),
-		sunGlow: rgb('#fff0b8'),
+		sunCore: rgb('#fff8e6'),
+		sunGlow: rgb('#ffe1a3'),
 		moonCore: rgb('#f5f7ff'),
 		moonGlow: rgb('#8fb0e3'),
 		sunWarmth: 0.0,
@@ -97,8 +97,8 @@ const SKY_KEYFRAMES: SkyKeyframe[] = [
 		cloudMid: rgb('#f5f7fa'),
 		cloudShadow: rgb('#c4d5e9'),
 		cloudRim: rgb('#fff9e2'),
-		sunCore: rgb('#fffdf0'),
-		sunGlow: rgb('#ffeaa3'),
+		sunCore: rgb('#fff6df'),
+		sunGlow: rgb('#ffdc94'),
 		moonCore: rgb('#f5f7ff'),
 		moonGlow: rgb('#8fb0e3'),
 		sunWarmth: 0.08,
@@ -216,10 +216,10 @@ export function evaluateSkyPalette(scrollProgress: number): SkyPalette {
 	// Smooth cubic easing inside each segment prevents derivative creases at keyframes
 	const t = rawT * rawT * (3 - 2 * rawT);
 
-	// Sun visible through day & sunset, gently setting into twilight
-	const sunAlpha = 1 - smoothstep(0.48, 0.7, p);
-	// Moon softly emerges during late sunset/dusk and shines through night
-	const moonAlpha = smoothstep(0.6, 0.84, p);
+	// Unified celestial crossfade: sun smoothly transforms into moon in place across sunset -> dusk
+	const celestialMorph = smoothstep(0.54, 0.82, p);
+	const sunAlpha = 1 - celestialMorph;
+	const moonAlpha = celestialMorph;
 	// Stars softly appear in dusk and reach full clarity at night
 	const starAlpha = smoothstep(0.58, 0.86, p);
 
@@ -239,6 +239,7 @@ export function evaluateSkyPalette(scrollProgress: number): SkyPalette {
 		sunAlpha,
 		sunWarmth: lerp(prev.sunWarmth, next.sunWarmth, t),
 		moonAlpha,
+		celestialMorph,
 		starAlpha,
 		cloudAlphaScale: lerp(prev.cloudAlphaScale, next.cloudAlphaScale, t),
 		horizonHazeAlpha: lerp(prev.horizonHazeAlpha, next.horizonHazeAlpha, t),
@@ -494,20 +495,12 @@ export function createInitialSkyState(reducedMotion: boolean): SkySceneState {
 		paused: false,
 		reducedMotion,
 		hasCustomArrangement: false,
-		sun: {
+		celestial: {
 			nx: 0.79,
-			ny: 0.18,
+			ny: 0.21,
 			defaultNx: 0.79,
-			defaultNy: 0.18,
-			radiusPx: 44,
-			dragged: false,
-		},
-		moon: {
-			nx: 0.8,
-			ny: 0.22,
-			defaultNx: 0.8,
-			defaultNy: 0.22,
-			radiusPx: 38,
+			defaultNy: 0.21,
+			radiusPx: 40,
 			dragged: false,
 		},
 		clouds: createDefaultClouds(),

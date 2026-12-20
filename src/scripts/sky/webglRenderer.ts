@@ -23,8 +23,7 @@ uniform vec3 u_sunCore;
 uniform vec3 u_sunGlow;
 uniform vec3 u_moonCore;
 uniform vec3 u_moonGlow;
-uniform vec2 u_sunPos;
-uniform vec2 u_moonPos;
+uniform vec2 u_celestialPos;
 uniform float u_sunAlpha;
 uniform float u_moonAlpha;
 uniform float u_horizonHaze;
@@ -50,28 +49,30 @@ void main() {
 	float horizonBand = smoothstep(0.55, 1.0, y);
 	sky = mix(sky, u_horizon * 1.04, horizonBand * u_horizonHaze * 0.32);
 
-	// Soft atmospheric scattering halo + subtle rays around the Sun
+	// Soft, diffused atmospheric sunlight — gently attenuated around the top header zone for text readability
 	if (u_sunAlpha > 0.003) {
-		vec2 d = vec2((v_uv.x - u_sunPos.x) * aspect, (1.0 - v_uv.y) - u_sunPos.y);
+		vec2 d = vec2((v_uv.x - u_celestialPos.x) * aspect, y - u_celestialPos.y);
 		float dist = length(d);
 
-		float wideGlow = exp(-dist * 2.25) * 0.34;
-		float midGlow = exp(-dist * 6.4) * 0.42;
+		float headerAtten = mix(0.24, 1.0, smoothstep(0.0, 0.21, y));
+		float wideGlow = exp(-dist * 2.55) * 0.15;
+		float midGlow = exp(-dist * 5.2) * 0.18;
 
 		float angle = atan(d.y, d.x);
 		float rayPattern = 0.5 + 0.5 * sin(angle * 7.0 + u_time * 0.09) * cos(angle * 3.0 - u_time * 0.06);
-		float rays = pow(rayPattern, 2.0) * exp(-dist * 3.4) * smoothstep(0.02, 0.14, dist) * 0.075;
+		float rays = pow(rayPattern, 2.0) * exp(-dist * 3.6) * smoothstep(0.02, 0.14, dist) * 0.028;
 
-		vec3 sunScatter = mix(u_sunGlow, u_sunCore, exp(-dist * 7.0));
-		sky += sunScatter * (wideGlow + midGlow + rays) * u_sunAlpha;
+		vec3 sunScatter = mix(u_sunGlow, u_sunCore, exp(-dist * 6.0));
+		float glowStrength = (wideGlow + midGlow + rays) * u_sunAlpha * headerAtten;
+		sky += (1.0 - sky * 0.72) * sunScatter * glowStrength;
 	}
 
-	// Soft silvery-blue atmospheric halo around the Moon
+	// Soft silvery-blue atmospheric halo around the Moon (shares exact same celestial position)
 	if (u_moonAlpha > 0.003) {
-		vec2 d = vec2((v_uv.x - u_moonPos.x) * aspect, (1.0 - v_uv.y) - u_moonPos.y);
+		vec2 d = vec2((v_uv.x - u_celestialPos.x) * aspect, y - u_celestialPos.y);
 		float dist = length(d);
-		float moonWide = exp(-dist * 3.2) * 0.22;
-		float moonInner = exp(-dist * 9.5) * 0.28;
+		float moonWide = exp(-dist * 3.2) * 0.20;
+		float moonInner = exp(-dist * 9.0) * 0.26;
 		vec3 moonAura = mix(u_moonGlow, u_moonCore, exp(-dist * 8.0));
 		sky += moonAura * (moonWide + moonInner) * u_moonAlpha;
 	}
@@ -144,13 +145,15 @@ attribute vec2 a_pos;
 uniform vec4 u_rect; // cx, cy, halfW, halfH in viewport pixels
 uniform vec2 u_resolution;
 varying vec2 v_local;
+varying float v_screenY;
 
 void main() {
 	v_local = a_pos;
 	vec2 px = u_rect.xy + a_pos * u_rect.zw;
+	v_screenY = px.y / max(1.0, u_resolution.y);
 	vec2 ndc = vec2(
 		(px.x / u_resolution.x) * 2.0 - 1.0,
-		1.0 - (px.y / u_resolution.y) * 2.0
+		1.0 - v_screenY * 2.0
 	);
 	gl_Position = vec4(ndc, 0.0, 1.0);
 }
@@ -159,11 +162,13 @@ void main() {
 const CELESTIAL_FRAG = `
 precision highp float;
 varying vec2 v_local;
+varying float v_screenY;
 
-uniform int u_isMoon;
-uniform float u_alpha;
-uniform vec3 u_coreColor;
-uniform vec3 u_glowColor;
+uniform float u_moonMix; // 0 = Sun, 1 = Moon
+uniform vec3 u_sunCore;
+uniform vec3 u_sunGlow;
+uniform vec3 u_moonCore;
+uniform vec3 u_moonGlow;
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -197,40 +202,39 @@ void main() {
 	float r = length(v_local);
 	if (r > 1.0) discard;
 
-	if (u_isMoon == 0) {
-		// Soft luminous Sun disc with seamless corona — keeps core brighter than underlying scatter so no dark halo forms
-		float disc = 1.0 - smoothstep(0.22, 0.35, r);
-		float innerGlow = exp(-r * 5.0) * 0.58;
-		float outerGlow = exp(-r * 2.6) * 0.22;
-		float edgeFade = 1.0 - smoothstep(0.68, 1.0, r);
+	float discRadius = 0.34;
+	float headerAtten = mix(0.42, 1.0, smoothstep(0.0, 0.17, v_screenY));
 
-		vec3 warmEdge = mix(u_coreColor, u_glowColor, smoothstep(0.28, 0.72, r) * 0.55);
-		vec3 col = mix(warmEdge, u_coreColor, disc);
-		float alpha = clamp(disc * 0.98 + (innerGlow + outerGlow) * edgeFade, 0.0, 1.0) * u_alpha;
-		if (alpha < 0.004) discard;
-		gl_FragColor = vec4(col, alpha);
-	} else {
-		// Softly glowing Moon with subtle procedural lunar maria & soft moonlight rim
-		float discRadius = 0.34;
-		float disc = 1.0 - smoothstep(discRadius - 0.025, discRadius + 0.015, r);
-		float rn = clamp(r / discRadius, 0.0, 1.0);
-		float z = sqrt(max(0.0, 1.0 - rn * rn));
+	// Sun layer (soft diffused warm solar orb)
+	float sunDisc = 1.0 - smoothstep(0.22, 0.36, r);
+	float sunInnerBloom = exp(-r * 4.6) * 0.28 * headerAtten;
+	float sunOuterBloom = exp(-r * 2.5) * 0.11 * headerAtten;
+	float sunEdgeFade = 1.0 - smoothstep(0.68, 1.0, r);
+	vec3 sunEdgeCol = mix(u_sunCore, u_sunGlow, smoothstep(0.25, 0.72, r) * 0.7);
+	vec3 sunCol = mix(sunEdgeCol, u_sunCore, sunDisc);
+	float sunAlpha = clamp(sunDisc * 0.92 + (sunInnerBloom + sunOuterBloom) * sunEdgeFade, 0.0, 1.0);
 
-		// Spherical shading gently lit from upper-right
-		vec2 sphereUv = v_local / discRadius;
-		float lightDot = clamp(dot(normalize(vec3(sphereUv, z)), normalize(vec3(0.32, -0.25, 0.91))), 0.0, 1.0);
-		float maria = fbm3(sphereUv * 2.6 + vec2(1.4, -0.8));
-		float detail = smoothstep(0.36, 0.72, maria);
+	// Moon layer (softly glowing pearl orb with subtle lunar maria)
+	float moonDisc = 1.0 - smoothstep(discRadius - 0.025, discRadius + 0.015, r);
+	float rn = clamp(r / discRadius, 0.0, 1.0);
+	float z = sqrt(max(0.0, 1.0 - rn * rn));
+	vec2 sphereUv = v_local / discRadius;
+	float lightDot = clamp(dot(normalize(vec3(sphereUv, z)), normalize(vec3(0.32, -0.25, 0.91))), 0.0, 1.0);
+	float maria = fbm3(sphereUv * 2.6 + vec2(1.4, -0.8));
+	float detail = smoothstep(0.36, 0.72, maria);
 
-		vec3 moonSurface = mix(u_coreColor * 0.87, u_coreColor, 0.45 + 0.55 * (1.0 - detail * 0.55));
-		moonSurface *= 0.84 + 0.16 * lightDot;
+	vec3 moonSurface = mix(u_moonCore * 0.87, u_moonCore, 0.45 + 0.55 * (1.0 - detail * 0.55));
+	moonSurface *= 0.84 + 0.16 * lightDot;
+	float moonlight = (exp(-r * 5.6) * 0.38 + exp(-r * 2.9) * 0.16) * (1.0 - smoothstep(0.75, 1.0, r));
+	vec3 moonCol = mix(u_moonGlow, moonSurface, moonDisc);
+	float moonAlpha = clamp(moonDisc + moonlight * (1.0 - moonDisc * 0.5), 0.0, 1.0);
 
-		float moonlight = (exp(-r * 5.6) * 0.42 + exp(-r * 2.9) * 0.18) * (1.0 - smoothstep(0.75, 1.0, r));
-		vec3 col = mix(u_glowColor, moonSurface, disc);
-		float alpha = clamp(disc + moonlight * (1.0 - disc * 0.5), 0.0, 1.0) * u_alpha;
-		if (alpha < 0.004) discard;
-		gl_FragColor = vec4(col, alpha);
-	}
+	// Seamless single-body crossfade from Sun to Moon at identical coordinates
+	float m = clamp(u_moonMix, 0.0, 1.0);
+	vec3 col = mix(sunCol, moonCol, m);
+	float alpha = mix(sunAlpha, moonAlpha, m);
+	if (alpha < 0.004) discard;
+	gl_FragColor = vec4(col, alpha);
 }
 `;
 
@@ -240,8 +244,7 @@ varying vec2 v_local;
 
 uniform vec4 u_rect; // cx, cy, halfW, halfH
 uniform vec2 u_resolution;
-uniform vec2 u_sunPos;
-uniform vec2 u_moonPos;
+uniform vec2 u_celestialPos;
 uniform float u_sunAlpha;
 uniform float u_moonAlpha;
 uniform float u_sunWarmth;
@@ -332,15 +335,11 @@ void main() {
 	);
 	float aspect = u_resolution.x / max(1.0, u_resolution.y);
 
-	vec2 toSun = vec2((u_sunPos.x - fragNorm.x) * aspect, u_sunPos.y - fragNorm.y);
+	vec2 toSun = vec2((u_celestialPos.x - fragNorm.x) * aspect, u_celestialPos.y - fragNorm.y);
 	float distSun = length(toSun);
 	vec2 sunDir = distSun > 0.0001 ? toSun / distSun : vec2(0.0, -1.0);
 
-	vec2 toMoon = vec2((u_moonPos.x - fragNorm.x) * aspect, u_moonPos.y - fragNorm.y);
-	float distMoon = length(toMoon);
-	vec2 moonDir = distMoon > 0.0001 ? toMoon / distMoon : vec2(0.0, -1.0);
-
-	vec2 lightDir = normalize(mix(vec2(0.15, -0.95), sunDir, u_sunAlpha) + moonDir * u_moonAlpha * 0.85);
+	vec2 lightDir = normalize(mix(vec2(0.15, -0.95), sunDir, clamp(u_sunAlpha + u_moonAlpha * 0.85, 0.0, 1.0)));
 	float lightSample = fbm((q + lightDir * 0.24) * 1.45 + warp * 0.95 + vec2(u_morph * 0.05, -u_morph * 0.03));
 
 	// Continuous directional & vertical lighting across the cloud volume (no density-threshold outline!)
@@ -352,9 +351,9 @@ void main() {
 	baseCol = mix(baseCol, u_cloudLight, smoothstep(0.42, 0.96, lit));
 
 	// Gentle atmospheric scattering toward Sun and Moon across lit ridges & soft wisps
-	float sunForward = exp(-distSun * 2.3) * u_sunAlpha;
-	float moonForward = exp(-distMoon * 2.9) * u_moonAlpha;
-	float scatter = clamp((sunForward * 0.72 + moonForward * 0.65) * (0.35 + 0.65 * lit), 0.0, 1.0);
+	float sunForward = exp(-distSun * 2.5) * u_sunAlpha;
+	float moonForward = exp(-distSun * 2.9) * u_moonAlpha;
+	float scatter = clamp((sunForward * 0.56 + moonForward * 0.65) * (0.35 + 0.65 * lit), 0.0, 1.0);
 	baseCol = mix(baseCol, u_cloudRim, scatter);
 
 	float depthSoftness = mix(0.84, 1.0, u_depth * 0.5);
@@ -498,8 +497,7 @@ export class WebGLSkyRenderer implements SkyRenderer {
 			sunGlow: gl.getUniformLocation(this.skyProgram, 'u_sunGlow'),
 			moonCore: gl.getUniformLocation(this.skyProgram, 'u_moonCore'),
 			moonGlow: gl.getUniformLocation(this.skyProgram, 'u_moonGlow'),
-			sunPos: gl.getUniformLocation(this.skyProgram, 'u_sunPos'),
-			moonPos: gl.getUniformLocation(this.skyProgram, 'u_moonPos'),
+			celestialPos: gl.getUniformLocation(this.skyProgram, 'u_celestialPos'),
 			sunAlpha: gl.getUniformLocation(this.skyProgram, 'u_sunAlpha'),
 			moonAlpha: gl.getUniformLocation(this.skyProgram, 'u_moonAlpha'),
 			horizonHaze: gl.getUniformLocation(this.skyProgram, 'u_horizonHaze'),
@@ -514,17 +512,17 @@ export class WebGLSkyRenderer implements SkyRenderer {
 		this.celestialU = {
 			rect: gl.getUniformLocation(this.celestialProgram, 'u_rect'),
 			resolution: gl.getUniformLocation(this.celestialProgram, 'u_resolution'),
-			isMoon: gl.getUniformLocation(this.celestialProgram, 'u_isMoon'),
-			alpha: gl.getUniformLocation(this.celestialProgram, 'u_alpha'),
-			coreColor: gl.getUniformLocation(this.celestialProgram, 'u_coreColor'),
-			glowColor: gl.getUniformLocation(this.celestialProgram, 'u_glowColor'),
+			moonMix: gl.getUniformLocation(this.celestialProgram, 'u_moonMix'),
+			sunCore: gl.getUniformLocation(this.celestialProgram, 'u_sunCore'),
+			sunGlow: gl.getUniformLocation(this.celestialProgram, 'u_sunGlow'),
+			moonCore: gl.getUniformLocation(this.celestialProgram, 'u_moonCore'),
+			moonGlow: gl.getUniformLocation(this.celestialProgram, 'u_moonGlow'),
 		};
 
 		this.cloudU = {
 			rect: gl.getUniformLocation(this.cloudProgram, 'u_rect'),
 			resolution: gl.getUniformLocation(this.cloudProgram, 'u_resolution'),
-			sunPos: gl.getUniformLocation(this.cloudProgram, 'u_sunPos'),
-			moonPos: gl.getUniformLocation(this.cloudProgram, 'u_moonPos'),
+			celestialPos: gl.getUniformLocation(this.cloudProgram, 'u_celestialPos'),
 			sunAlpha: gl.getUniformLocation(this.cloudProgram, 'u_sunAlpha'),
 			moonAlpha: gl.getUniformLocation(this.cloudProgram, 'u_moonAlpha'),
 			sunWarmth: gl.getUniformLocation(this.cloudProgram, 'u_sunWarmth'),
@@ -586,8 +584,7 @@ export class WebGLSkyRenderer implements SkyRenderer {
 		gl.uniform3fv(this.skyU.sunGlow, palette.sunGlow);
 		gl.uniform3fv(this.skyU.moonCore, palette.moonCore);
 		gl.uniform3fv(this.skyU.moonGlow, palette.moonGlow);
-		gl.uniform2f(this.skyU.sunPos, state.sun.nx, state.sun.ny);
-		gl.uniform2f(this.skyU.moonPos, state.moon.nx, state.moon.ny);
+		gl.uniform2f(this.skyU.celestialPos, state.celestial.nx, state.celestial.ny);
 		gl.uniform1f(this.skyU.sunAlpha, palette.sunAlpha);
 		gl.uniform1f(this.skyU.moonAlpha, palette.moonAlpha);
 		gl.uniform1f(this.skyU.horizonHaze, palette.horizonHazeAlpha);
@@ -668,33 +665,20 @@ export class WebGLSkyRenderer implements SkyRenderer {
 
 	private drawCelestials(state: SkySceneState, palette: SkyPalette, width: number, height: number): void {
 		const gl = this.gl;
-		if (palette.sunAlpha <= 0.004 && palette.moonAlpha <= 0.004) return;
-
 		gl.useProgram(this.celestialProgram);
 		gl.bindBuffer(gl.ARRAY_BUFFER, this.quadBuffer);
 		gl.enableVertexAttribArray(this.celestialPosLoc);
 		gl.vertexAttribPointer(this.celestialPosLoc, 2, gl.FLOAT, false, 0, 0);
 		gl.uniform2f(this.celestialU.resolution, width, height);
 
-		if (palette.sunAlpha > 0.004) {
-			const half = state.sun.radiusPx * 3.1;
-			gl.uniform4f(this.celestialU.rect, state.sun.nx * width, state.sun.ny * height, half, half);
-			gl.uniform1i(this.celestialU.isMoon, 0);
-			gl.uniform1f(this.celestialU.alpha, palette.sunAlpha);
-			gl.uniform3fv(this.celestialU.coreColor, palette.sunCore);
-			gl.uniform3fv(this.celestialU.glowColor, palette.sunGlow);
-			gl.drawArrays(gl.TRIANGLES, 0, 6);
-		}
-
-		if (palette.moonAlpha > 0.004) {
-			const half = state.moon.radiusPx * 2.95;
-			gl.uniform4f(this.celestialU.rect, state.moon.nx * width, state.moon.ny * height, half, half);
-			gl.uniform1i(this.celestialU.isMoon, 1);
-			gl.uniform1f(this.celestialU.alpha, palette.moonAlpha);
-			gl.uniform3fv(this.celestialU.coreColor, palette.moonCore);
-			gl.uniform3fv(this.celestialU.glowColor, palette.moonGlow);
-			gl.drawArrays(gl.TRIANGLES, 0, 6);
-		}
+		const half = state.celestial.radiusPx * 2.95;
+		gl.uniform4f(this.celestialU.rect, state.celestial.nx * width, state.celestial.ny * height, half, half);
+		gl.uniform1f(this.celestialU.moonMix, palette.celestialMorph);
+		gl.uniform3fv(this.celestialU.sunCore, palette.sunCore);
+		gl.uniform3fv(this.celestialU.sunGlow, palette.sunGlow);
+		gl.uniform3fv(this.celestialU.moonCore, palette.moonCore);
+		gl.uniform3fv(this.celestialU.moonGlow, palette.moonGlow);
+		gl.drawArrays(gl.TRIANGLES, 0, 6);
 	}
 
 	private drawCloud(
@@ -724,8 +708,7 @@ export class WebGLSkyRenderer implements SkyRenderer {
 
 		gl.uniform4f(this.cloudU.rect, cx, cy, halfW, halfH);
 		gl.uniform2f(this.cloudU.resolution, width, height);
-		gl.uniform2f(this.cloudU.sunPos, state.sun.nx, state.sun.ny);
-		gl.uniform2f(this.cloudU.moonPos, state.moon.nx, state.moon.ny);
+		gl.uniform2f(this.cloudU.celestialPos, state.celestial.nx, state.celestial.ny);
 		gl.uniform1f(this.cloudU.sunAlpha, palette.sunAlpha);
 		gl.uniform1f(this.cloudU.moonAlpha, palette.moonAlpha);
 		gl.uniform1f(this.cloudU.sunWarmth, palette.sunWarmth);
