@@ -508,6 +508,10 @@ export function createInitialSkyState(reducedMotion: boolean): SkySceneState {
 	};
 }
 
+export function computeCelestialRadius(viewportWidth: number, viewportHeight: number): number {
+	return clamp(Math.min(viewportWidth, viewportHeight) * 0.05, 32, 42);
+}
+
 export function computeCloudSize(cloud: CloudState, viewportWidth: number): { width: number; height: number } {
 	const width = clamp(viewportWidth * cloud.widthRatio, cloud.minWidthPx, cloud.maxWidthPx);
 	const height = width * cloud.aspect;

@@ -1,5 +1,5 @@
 import { Canvas2DSkyRenderer } from './canvasFallback';
-import { computeCloudSize, createInitialSkyState, evaluateSkyPalette } from './palette';
+import { computeCelestialRadius, computeCloudSize, createInitialSkyState, evaluateSkyPalette } from './palette';
 import type { CloudState, SkyPalette, SkyRenderer, SkySceneState, StarState } from './types';
 import { WebGLSkyRenderer } from './webglRenderer';
 
@@ -520,6 +520,8 @@ export class SkyController {
 		this.canvas.height = Math.max(1, Math.round(this.height * this.dpr));
 		this.renderer?.resize(this.width, this.height, this.dpr);
 
+		this.state.celestial.radiusPx = computeCelestialRadius(this.width, this.height);
+
 		// Keep all manually placed items inside viewport bounds after resize
 		const celC = this.clampPxToBounds(
 			{ kind: 'celestial', handle: this.celestialHandle },
@@ -559,8 +561,7 @@ export class SkyController {
 
 	private syncHandleSizes(): void {
 		const celestialSize = Math.round(this.state.celestial.radiusPx * 2.15);
-		this.celestialHandle.style.width = `${celestialSize}px`;
-		this.celestialHandle.style.height = `${celestialSize}px`;
+		this.root.style.setProperty('--celestial-size', `${celestialSize}px`);
 
 		for (const cloud of this.state.clouds) {
 			const handle = this.cloudHandles.get(cloud.id);

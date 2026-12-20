@@ -203,19 +203,18 @@ void main() {
 	if (r > 1.0) discard;
 
 	float discRadius = 0.34;
+	float sharedDisc = 1.0 - smoothstep(discRadius - 0.025, discRadius + 0.015, r);
 	float headerAtten = mix(0.42, 1.0, smoothstep(0.0, 0.17, v_screenY));
 
-	// Sun layer (soft diffused warm solar orb)
-	float sunDisc = 1.0 - smoothstep(0.22, 0.36, r);
+	// Sun layer (soft diffused warm solar orb matching the exact shared disc diameter)
 	float sunInnerBloom = exp(-r * 4.6) * 0.28 * headerAtten;
 	float sunOuterBloom = exp(-r * 2.5) * 0.11 * headerAtten;
 	float sunEdgeFade = 1.0 - smoothstep(0.68, 1.0, r);
-	vec3 sunEdgeCol = mix(u_sunCore, u_sunGlow, smoothstep(0.25, 0.72, r) * 0.7);
-	vec3 sunCol = mix(sunEdgeCol, u_sunCore, sunDisc);
-	float sunAlpha = clamp(sunDisc * 0.92 + (sunInnerBloom + sunOuterBloom) * sunEdgeFade, 0.0, 1.0);
+	vec3 sunEdgeCol = mix(u_sunCore, u_sunGlow, smoothstep(discRadius * 0.74, 0.72, r) * 0.7);
+	vec3 sunCol = mix(sunEdgeCol, u_sunCore, sharedDisc);
+	float sunAlpha = clamp(sharedDisc * 0.94 + (sunInnerBloom + sunOuterBloom) * sunEdgeFade, 0.0, 1.0);
 
-	// Moon layer (softly glowing pearl orb with subtle lunar maria)
-	float moonDisc = 1.0 - smoothstep(discRadius - 0.025, discRadius + 0.015, r);
+	// Moon layer (softly glowing pearl orb sharing the exact same disc diameter)
 	float rn = clamp(r / discRadius, 0.0, 1.0);
 	float z = sqrt(max(0.0, 1.0 - rn * rn));
 	vec2 sphereUv = v_local / discRadius;
@@ -226,8 +225,8 @@ void main() {
 	vec3 moonSurface = mix(u_moonCore * 0.87, u_moonCore, 0.45 + 0.55 * (1.0 - detail * 0.55));
 	moonSurface *= 0.84 + 0.16 * lightDot;
 	float moonlight = (exp(-r * 5.6) * 0.38 + exp(-r * 2.9) * 0.16) * (1.0 - smoothstep(0.75, 1.0, r));
-	vec3 moonCol = mix(u_moonGlow, moonSurface, moonDisc);
-	float moonAlpha = clamp(moonDisc + moonlight * (1.0 - moonDisc * 0.5), 0.0, 1.0);
+	vec3 moonCol = mix(u_moonGlow, moonSurface, sharedDisc);
+	float moonAlpha = clamp(sharedDisc + moonlight * (1.0 - sharedDisc * 0.5), 0.0, 1.0);
 
 	// Seamless single-body crossfade from Sun to Moon at identical coordinates
 	float m = clamp(u_moonMix, 0.0, 1.0);

@@ -126,27 +126,28 @@ export class Canvas2DSkyRenderer implements SkyRenderer {
 	): void {
 		const cx = state.celestial.nx * width;
 		const cy = state.celestial.ny * height;
-		const r = state.celestial.radiusPx;
+		const discR = state.celestial.radiusPx;
+		const glowR = discR * 2.1;
 
 		if (palette.sunAlpha > 0.01) {
-			const g = ctx.createRadialGradient(cx, cy, r * 0.25, cx, cy, r * 1.75);
-			g.addColorStop(0, cssRgb(palette.sunCore, 0.92 * palette.sunAlpha));
-			g.addColorStop(0.55, cssRgb(palette.sunGlow, 0.48 * palette.sunAlpha));
+			const g = ctx.createRadialGradient(cx, cy, discR * 0.86, cx, cy, glowR);
+			g.addColorStop(0, cssRgb(palette.sunCore, 0.94 * palette.sunAlpha));
+			g.addColorStop(0.18, cssRgb(palette.sunGlow, 0.34 * palette.sunAlpha));
 			g.addColorStop(1, cssRgb(palette.sunGlow, 0));
 			ctx.fillStyle = g;
 			ctx.beginPath();
-			ctx.arc(cx, cy, r * 1.75, 0, Math.PI * 2);
+			ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
 			ctx.fill();
 		}
 
 		if (palette.moonAlpha > 0.01) {
-			const g = ctx.createRadialGradient(cx, cy, r * 0.6, cx, cy, r * 1.85);
+			const g = ctx.createRadialGradient(cx, cy, discR * 0.86, cx, cy, glowR);
 			g.addColorStop(0, cssRgb(palette.moonCore, palette.moonAlpha));
-			g.addColorStop(0.55, cssRgb(palette.moonGlow, 0.35 * palette.moonAlpha));
+			g.addColorStop(0.18, cssRgb(palette.moonGlow, 0.35 * palette.moonAlpha));
 			g.addColorStop(1, cssRgb(palette.moonGlow, 0));
 			ctx.fillStyle = g;
 			ctx.beginPath();
-			ctx.arc(cx, cy, r * 1.85, 0, Math.PI * 2);
+			ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
 			ctx.fill();
 		}
 	}
