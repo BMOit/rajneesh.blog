@@ -1,4 +1,5 @@
 import { Canvas2DSkyRenderer } from './canvasFallback';
+import { SmoothDragController } from './draggable';
 import { computeCelestialRadius, computeCloudSize, createInitialSkyState, evaluateSkyPalette } from './palette';
 import type { CloudState, SkyPalette, SkyRenderer, SkySceneState, StarState } from './types';
 import { WebGLSkyRenderer } from './webglRenderer';
@@ -7,18 +8,6 @@ type DragItem =
 	| { kind: 'celestial'; handle: HTMLButtonElement }
 	| { kind: 'cloud'; cloud: CloudState; handle: HTMLButtonElement }
 	| { kind: 'star'; star: StarState; handle: HTMLButtonElement };
-
-interface ActiveDrag {
-	item: DragItem;
-	pointerId: number;
-	offsetX: number;
-	offsetY: number;
-	targetNx: number;
-	targetNy: number;
-	moved: boolean;
-	startX: number;
-	startY: number;
-}
 
 interface ResetTweenEntry {
 	getPos: () => { nx: number; ny: number };
@@ -59,8 +48,8 @@ export class SkyController {
 	private cloudHandles = new Map<string, HTMLButtonElement>();
 	private starHandles = new Map<string, HTMLButtonElement>();
 
-	private activeDrag: ActiveDrag | null = null;
-	private settlingItems = new Map<string, { targetNx: number; targetNy: number }>();
+	private dragController: SmoothDragController<DragItem>;
+	private unregisterDrags: Array<() => void> = [];
 	private resetTween: { progress: number; duration: number; entries: ResetTweenEntry[] } | null = null;
 
 	private rafId = 0;
@@ -91,6 +80,7 @@ export class SkyController {
 
 		this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 		this.state = createInitialSkyState(this.motionQuery.matches);
+		this.dragController = new SmoothDragController<DragItem>(this.state.reducedMotion);
 		this.state.targetScroll = this.readScrollProgress();
 		this.state.scrollProgress = this.state.targetScroll;
 		this.palette = evaluateSkyPalette(this.state.scrollProgress);
@@ -131,14 +121,14 @@ export class SkyController {
 			4
 		);
 		this.celestialHandle.dataset.skyCelestial = 'true';
-		this.wireHandleEvents(this.celestialHandle, () => ({ kind: 'celestial', handle: this.celestialHandle }));
+		this.registerDragHandle({ kind: 'celestial', handle: this.celestialHandle });
 		frag.appendChild(this.celestialHandle);
 
 		// Cloud handles (far depth behind sun/moon, mid/near in front)
 		for (const cloud of this.state.clouds) {
 			const z = cloud.depth === 0 ? 1 : 3;
 			const handle = this.createHandle('sky-handle sky-handle--cloud', 'Cloud. Drag or use arrow keys to move.', z);
-			this.wireHandleEvents(handle, () => ({ kind: 'cloud', cloud, handle }));
+			this.registerDragHandle({ kind: 'cloud', cloud, handle });
 			this.cloudHandles.set(cloud.id, handle);
 			frag.appendChild(handle);
 		}
@@ -147,7 +137,7 @@ export class SkyController {
 		for (const star of this.state.stars) {
 			const handle = this.createHandle('sky-handle sky-handle--star', 'Star. Drag to rearrange.', 1);
 			handle.tabIndex = -1;
-			this.wireHandleEvents(handle, () => ({ kind: 'star', star, handle }));
+			this.registerDragHandle({ kind: 'star', star, handle });
 			this.starHandles.set(star.id, handle);
 			frag.appendChild(handle);
 		}
@@ -164,116 +154,50 @@ export class SkyController {
 		return btn;
 	}
 
-	private wireHandleEvents(handle: HTMLButtonElement, getItem: () => DragItem): void {
-		handle.addEventListener('pointerdown', (event) => {
-			if (event.button !== 0 || this.resetTween) return;
-			const item = getItem();
-			if (!this.isItemInteractive(item)) return;
-
-			event.preventDefault();
-			const { nx, ny } = this.getItemNormalizedPos(item);
-			const centerX = nx * this.width;
-			const centerY = ny * this.height;
-
-			this.activeDrag = {
-				item,
-				pointerId: event.pointerId,
-				offsetX: event.clientX - centerX,
-				offsetY: event.clientY - centerY,
-				targetNx: nx,
-				targetNy: ny,
-				moved: false,
-				startX: event.clientX,
-				startY: event.clientY,
-			};
-
-			try {
-				handle.setPointerCapture(event.pointerId);
-			} catch {
-				// Ignore capture errors on synthetic test pointers
-			}
-
-			handle.classList.add('is-dragging');
-			document.body.classList.add('sky-dragging');
+	private registerDragHandle(item: DragItem): void {
+		const key = this.getItemKey(item);
+		const unregister = this.dragController.register({
+			key,
+			element: item.handle,
+			context: item,
+			canDrag: () => !this.resetTween && this.isItemInteractive(item),
+			getPosition: () => {
+				const { nx, ny } = this.getItemNormalizedPos(item);
+				return { x: nx * this.width, y: ny * this.height };
+			},
+			setPosition: (x, y) => {
+				const nx = x / Math.max(1, this.width);
+				const ny = y / Math.max(1, this.height);
+				this.setItemNormalizedPos(item, nx, ny);
+				this.positionHandle(item, nx, ny);
+			},
+			clampPosition: (rawX, rawY) => {
+				const clamped = this.clampPxToBounds(item, rawX, rawY);
+				return { x: clamped.nx * this.width, y: clamped.ny * this.height };
+			},
+			onDragCommit: ({ x, y }) => {
+				const nx = x / Math.max(1, this.width);
+				const ny = y / Math.max(1, this.height);
+				this.commitItemInteraction(item, nx, ny);
+				this.announceMoved(item);
+			},
+			onKeyboardStep: (dx, dy) => {
+				const current = this.getItemNormalizedPos(item);
+				const clamped = this.clampPxToBounds(
+					item,
+					current.nx * this.width + dx,
+					current.ny * this.height + dy
+				);
+				this.setItemNormalizedPos(item, clamped.nx, clamped.ny);
+				this.commitItemInteraction(item, clamped.nx, clamped.ny);
+				this.positionHandle(item, clamped.nx, clamped.ny);
+				this.announceMoved(item);
+			},
+			onFrameUpdate: () => {
+				this.needsRender = true;
+			},
 		});
-
-		handle.addEventListener('pointermove', (event) => {
-			if (!this.activeDrag || this.activeDrag.item.handle !== handle) return;
-			if (event.pointerId !== this.activeDrag.pointerId) return;
-
-			const dx = event.clientX - this.activeDrag.startX;
-			const dy = event.clientY - this.activeDrag.startY;
-			if (!this.activeDrag.moved && dx * dx + dy * dy >= 9) {
-				this.activeDrag.moved = true;
-			}
-
-			const rawX = event.clientX - this.activeDrag.offsetX;
-			const rawY = event.clientY - this.activeDrag.offsetY;
-			const clamped = this.clampPxToBounds(this.activeDrag.item, rawX, rawY);
-			this.activeDrag.targetNx = clamped.nx;
-			this.activeDrag.targetNy = clamped.ny;
-			this.needsRender = true;
-		});
-
-		const endDrag = (event: PointerEvent) => {
-			if (!this.activeDrag || this.activeDrag.item.handle !== handle) return;
-			if (event.pointerId !== this.activeDrag.pointerId) return;
-
-			const drag = this.activeDrag;
-			this.activeDrag = null;
-			handle.classList.remove('is-dragging');
-			document.body.classList.remove('sky-dragging');
-
-			if (drag.moved) {
-				this.commitItemInteraction(drag.item, drag.targetNx, drag.targetNy);
-				const key = this.getItemKey(drag.item);
-				this.settlingItems.set(key, { targetNx: drag.targetNx, targetNy: drag.targetNy });
-				this.announceMoved(drag.item);
-			}
-			this.needsRender = true;
-		};
-
-		handle.addEventListener('pointerup', endDrag);
-		handle.addEventListener('pointercancel', endDrag);
-		handle.addEventListener('lostpointercapture', () => {
-			if (!this.activeDrag || this.activeDrag.item.handle !== handle) return;
-			const drag = this.activeDrag;
-			this.activeDrag = null;
-			handle.classList.remove('is-dragging');
-			document.body.classList.remove('sky-dragging');
-			if (drag.moved) {
-				this.commitItemInteraction(drag.item, drag.targetNx, drag.targetNy);
-				this.settlingItems.set(this.getItemKey(drag.item), {
-					targetNx: drag.targetNx,
-					targetNy: drag.targetNy,
-				});
-			}
-			this.needsRender = true;
-		});
-
-		// Accessible keyboard repositioning
-		handle.addEventListener('keydown', (event) => {
-			const step = event.shiftKey ? 42 : 16;
-			let dx = 0;
-			let dy = 0;
-			if (event.key === 'ArrowLeft') dx = -step;
-			else if (event.key === 'ArrowRight') dx = step;
-			else if (event.key === 'ArrowUp') dy = -step;
-			else if (event.key === 'ArrowDown') dy = step;
-			else return;
-
-			const item = getItem();
-			if (!this.isItemInteractive(item)) return;
-
-			event.preventDefault();
-			const current = this.getItemNormalizedPos(item);
-			const clamped = this.clampPxToBounds(item, current.nx * this.width + dx, current.ny * this.height + dy);
-			this.setItemNormalizedPos(item, clamped.nx, clamped.ny);
-			this.commitItemInteraction(item, clamped.nx, clamped.ny);
-			this.positionHandle(item, clamped.nx, clamped.ny);
-			this.announceMoved(item);
-			this.needsRender = true;
-		});
+		this.unregisterDrags.push(unregister);
 	}
 
 	private isItemInteractive(item: DragItem): boolean {
@@ -428,6 +352,7 @@ export class SkyController {
 
 	private onMotionChange = (): void => {
 		this.state.reducedMotion = this.motionQuery.matches;
+		this.dragController.setReducedMotion(this.state.reducedMotion);
 		this.syncControlsUi();
 		this.needsRender = true;
 	};
@@ -441,9 +366,7 @@ export class SkyController {
 	};
 
 	private onResetClick = (): void => {
-		this.activeDrag = null;
-		this.settlingItems.clear();
-		document.body.classList.remove('sky-dragging');
+		this.dragController.clearPending();
 
 		const entries: ResetTweenEntry[] = [
 			{
@@ -535,7 +458,11 @@ export class SkyController {
 			if (cloud.pinned) {
 				const handle = this.cloudHandles.get(cloud.id);
 				if (handle) {
-					const cc = this.clampPxToBounds({ kind: 'cloud', cloud, handle }, cloud.nx * this.width, cloud.ny * this.height);
+					const cc = this.clampPxToBounds(
+						{ kind: 'cloud', cloud, handle },
+						cloud.nx * this.width,
+						cloud.ny * this.height
+					);
 					cloud.nx = cc.nx;
 					cloud.ny = cc.ny;
 				}
@@ -546,7 +473,11 @@ export class SkyController {
 			if (star.dragged) {
 				const handle = this.starHandles.get(star.id);
 				if (handle) {
-					const sc = this.clampPxToBounds({ kind: 'star', star, handle }, star.nx * this.width, star.ny * this.height);
+					const sc = this.clampPxToBounds(
+						{ kind: 'star', star, handle },
+						star.nx * this.width,
+						star.ny * this.height
+					);
 					star.nx = sc.nx;
 					star.ny = sc.ny;
 				}
@@ -701,9 +632,7 @@ export class SkyController {
 		if (animateAmbient) {
 			this.state.animTime += dt;
 			for (const cloud of this.state.clouds) {
-				const isDraggingThis =
-					this.activeDrag?.item.kind === 'cloud' && this.activeDrag.item.cloud.id === cloud.id;
-				if (!cloud.pinned && !isDraggingThis) {
+				if (!cloud.pinned && !this.dragController.isDraggingKey(cloud.id)) {
 					const { width: cw } = computeCloudSize(cloud, this.width);
 					const marginNorm = (cw * 0.65) / Math.max(1, this.width);
 					cloud.nx += (cloud.speedPxPerSec * dt) / Math.max(1, this.width);
@@ -719,45 +648,12 @@ export class SkyController {
 			changed = true;
 		}
 
-		// 3. Active pointer drag smoothing
-		if (this.activeDrag && this.activeDrag.moved) {
-			const drag = this.activeDrag;
-			const cur = this.getItemNormalizedPos(drag.item);
-			const ease = this.state.reducedMotion ? 1 : Math.min(1, dt * 22);
-			const nextNx = cur.nx + (drag.targetNx - cur.nx) * ease;
-			const nextNy = cur.ny + (drag.targetNy - cur.ny) * ease;
-			this.setItemNormalizedPos(drag.item, nextNx, nextNy);
-			this.positionHandle(drag.item, nextNx, nextNy);
+		// 3. Shared pointer drag & post-release settle easing
+		if (this.dragController.step(dt, 0.35)) {
 			changed = true;
 		}
 
-		// 4. Gentle post-release settle easing
-		if (this.settlingItems.size > 0) {
-			for (const [key, target] of this.settlingItems.entries()) {
-				const item = this.findItemByKey(key);
-				if (!item) {
-					this.settlingItems.delete(key);
-					continue;
-				}
-				const cur = this.getItemNormalizedPos(item);
-				const dx = target.targetNx - cur.nx;
-				const dy = target.targetNy - cur.ny;
-				if (Math.abs(dx) < 0.0005 && Math.abs(dy) < 0.0005) {
-					this.setItemNormalizedPos(item, target.targetNx, target.targetNy);
-					this.positionHandle(item, target.targetNx, target.targetNy);
-					this.settlingItems.delete(key);
-				} else {
-					const ease = Math.min(1, dt * 16);
-					const nextNx = cur.nx + dx * ease;
-					const nextNy = cur.ny + dy * ease;
-					this.setItemNormalizedPos(item, nextNx, nextNy);
-					this.positionHandle(item, nextNx, nextNy);
-				}
-				changed = true;
-			}
-		}
-
-		// 5. Smooth Reset tween
+		// 4. Smooth Reset tween
 		if (this.resetTween) {
 			this.resetTween.progress += dt / this.resetTween.duration;
 			const eased = easeOutCubic(this.resetTween.progress);
@@ -780,28 +676,15 @@ export class SkyController {
 		return changed;
 	}
 
-	private findItemByKey(key: string): DragItem | null {
-		if (key === 'celestial') return { kind: 'celestial', handle: this.celestialHandle };
-		for (const cloud of this.state.clouds) {
-			if (cloud.id === key) {
-				const handle = this.cloudHandles.get(cloud.id);
-				return handle ? { kind: 'cloud', cloud, handle } : null;
-			}
-		}
-		for (const star of this.state.stars) {
-			if (star.id === key) {
-				const handle = this.starHandles.get(star.id);
-				return handle ? { kind: 'star', star, handle } : null;
-			}
-		}
-		return null;
-	}
-
 	destroy(): void {
 		if (this.destroyed) return;
 		this.destroyed = true;
 		if (this.rafId) window.cancelAnimationFrame(this.rafId);
 		if (this.liveClearTimer) window.clearTimeout(this.liveClearTimer);
+
+		for (const unregister of this.unregisterDrags) unregister();
+		this.unregisterDrags = [];
+		this.dragController.clearPending();
 
 		window.removeEventListener('scroll', this.onScroll);
 		window.removeEventListener('resize', this.handleResize);
@@ -812,7 +695,6 @@ export class SkyController {
 		this.resetBtn?.removeEventListener('click', this.onResetClick);
 		this.pauseBtn?.removeEventListener('click', this.onPauseClick);
 
-		document.body.classList.remove('sky-dragging');
 		this.renderer?.destroy();
 		this.renderer = null;
 	}

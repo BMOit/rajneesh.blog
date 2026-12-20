@@ -1,0 +1,127 @@
+---
+import type { ScrapbookItem } from '../data/scrapbook';
+import ScrapbookCard from './ScrapbookCard.astro';
+
+interface Props {
+	items: ScrapbookItem[];
+	label?: string;
+}
+
+const { items, label = 'Scrapbook collage · drag photos or videos' } = Astro.props;
+
+// Organic fallback scatter layout if an added item omits explicit x, y, or rotation
+const FALLBACK_SLOTS = [
+	{ x: 24, y: 40, rotation: -4.2 },
+	{ x: 52, y: 32, rotation: 3.1 },
+	{ x: 76, y: 54, rotation: -2.6 },
+	{ x: 36, y: 68, rotation: 4.8 },
+	{ x: 69, y: 27, rotation: 3.9 },
+	{ x: 22, y: 74, rotation: -3.5 },
+	{ x: 58, y: 70, rotation: -1.8 },
+	{ x: 80, y: 26, rotation: 5.1 },
+];
+
+const resolved = items.map((item, idx) => {
+	const slot = FALLBACK_SLOTS[idx % FALLBACK_SLOTS.length];
+	return {
+		item,
+		index: idx,
+		x: item.x ?? slot.x,
+		y: item.y ?? slot.y,
+		rotation: item.rotation ?? slot.rotation,
+		zIndex: item.zIndex ?? idx + 1,
+	};
+});
+---
+
+<section class="scrapbook-section" aria-label="Photographs and video collage">
+	<p class="scrapbook-label">{label}</p>
+	<div class="scrapbook-board" data-scrapbook-board>
+		{resolved.map((entry) => (
+			<ScrapbookCard
+				item={entry.item}
+				index={entry.index}
+				x={entry.x}
+				y={entry.y}
+				rotation={entry.rotation}
+				zIndex={entry.zIndex}
+			/>
+		))}
+	</div>
+	<div class="sr-only" data-scrapbook-live aria-live="polite"></div>
+</section>
+
+<script>
+	import { ScrapbookController } from '../scripts/sky/scrapbookController';
+
+	const boards = document.querySelectorAll<HTMLElement>('[data-scrapbook-board]');
+	const controllers: ScrapbookController[] = [];
+
+	for (const board of boards) {
+		if (board.dataset.scrapbookMounted === 'true') continue;
+		board.dataset.scrapbookMounted = 'true';
+		controllers.push(ScrapbookController.mount(board));
+	}
+
+	window.addEventListener('pagehide', () => {
+		for (const controller of controllers) {
+			controller.destroy();
+		}
+		controllers.length = 0;
+	});
+</script>
+
+<style>
+	.scrapbook-section {
+		width: 100%;
+		margin-top: clamp(4.5rem, 12vh, 8.5rem);
+		margin-bottom: clamp(5rem, 12vh, 8.5rem);
+		pointer-events: none;
+	}
+
+	.scrapbook-label {
+		display: inline-block;
+		margin: 0 0 0.85rem 0;
+		padding: 0.34rem 0.78rem;
+		border-radius: 9999px;
+		font-size: clamp(0.875rem, 0.84rem + 0.14vw, 0.95rem);
+		line-height: 1.3;
+		letter-spacing: 0.01em;
+		color: #1e293b;
+		background: rgba(255, 255, 255, 0.56);
+		border: 1px solid rgba(255, 255, 255, 0.55);
+		backdrop-filter: blur(8px);
+		-webkit-backdrop-filter: blur(8px);
+		transition: color 250ms ease, background-color 250ms ease, border-color 250ms ease;
+	}
+
+	:global(body[data-sky-tone='dark']) .scrapbook-label {
+		color: #f1f5f9;
+		background: rgba(15, 23, 48, 0.52);
+		border-color: rgba(226, 232, 240, 0.18);
+	}
+
+	.scrapbook-board {
+		position: relative;
+		width: 100%;
+		height: clamp(430px, 68vw, 540px);
+		border-radius: 22px;
+		background: rgba(255, 255, 255, 0.08);
+		border: 1px solid rgba(255, 255, 255, 0.28);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+		pointer-events: none;
+	}
+
+	:global(body[data-sky-tone='dark']) .scrapbook-board {
+		background: rgba(15, 23, 48, 0.14);
+		border-color: rgba(226, 232, 240, 0.18);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+	}
+
+	@media (max-width: 640px) {
+		.scrapbook-board {
+			height: 440px;
+			border-radius: 18px;
+		}
+	}
+</style>

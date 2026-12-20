@@ -1,7 +1,9 @@
 ---
 import BaseHead from "../components/BaseHead.astro";
 import Header from "../components/Header.astro";
+import ScrapbookCollage from "../components/ScrapbookCollage.astro";
 import SkyBackground from "../components/SkyBackground.astro";
+import { SCRAPBOOK_ITEMS } from "../data/scrapbook";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 ---
 
@@ -34,6 +36,8 @@ import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 			<p class="sky-scroll-cue" data-sky-scroll-cue aria-hidden="true">
 				Scroll to drift from day into night · drag the sky
 			</p>
+
+			<ScrapbookCollage items={SCRAPBOOK_ITEMS} />
 
 			<footer class="footer">
 				<nav class="footer-nav">
