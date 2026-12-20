@@ -324,7 +324,7 @@ html:has(body.has-sky) {
 
 body.has-sky {
   height: auto;
-  min-height: 290vh;
+  min-height: 315vh;
   overflow-x: clip;
   background: linear-gradient(180deg, #5b9ee0 0%, #82bce9 36%, #b4d8f6 72%, #e2f0fc 100%) fixed;
   position: relative;

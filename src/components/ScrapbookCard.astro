@@ -78,7 +78,7 @@ const label = item.alt || `${mediaType} ${index + 1}`;
 					alt={item.alt}
 					width={width}
 					height={height}
-					loading="lazy"
+					loading={index < 3 ? 'eager' : 'lazy'}
 					decoding="async"
 					draggable="false"
 				/>
@@ -134,28 +134,28 @@ const label = item.alt || `${mediaType} ${index + 1}`;
 
 	/* Portrait / square sizes */
 	.scrapbook-card--sm {
-		width: clamp(128px, 24vw, 195px);
+		width: clamp(106px, 23vw, 185px);
 	}
 
 	.scrapbook-card--md {
-		width: clamp(148px, 28vw, 235px);
+		width: clamp(122px, 27vw, 222px);
 	}
 
 	.scrapbook-card--lg {
-		width: clamp(166px, 32vw, 270px);
+		width: clamp(138px, 31vw, 255px);
 	}
 
 	/* Landscape items get slightly wider proportions so visual area stays balanced */
 	.scrapbook-card--landscape.scrapbook-card--sm {
-		width: clamp(168px, 34vw, 255px);
+		width: clamp(144px, 34vw, 240px);
 	}
 
 	.scrapbook-card--landscape.scrapbook-card--md {
-		width: clamp(192px, 38vw, 295px);
+		width: clamp(166px, 38vw, 280px);
 	}
 
 	.scrapbook-card--landscape.scrapbook-card--lg {
-		width: clamp(214px, 44vw, 340px);
+		width: clamp(186px, 42vw, 315px);
 	}
 
 	.scrapbook-item:hover .scrapbook-card {

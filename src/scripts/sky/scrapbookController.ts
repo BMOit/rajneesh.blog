@@ -67,8 +67,16 @@ export class ScrapbookController {
 
 	private initCards(): void {
 		const nodes = this.board.querySelectorAll<HTMLElement>('[data-scrapbook-item]');
+		const usedIds = new Set<string>();
 		nodes.forEach((element, idx) => {
-			const id = element.dataset.scrapbookId || `scrapbook-item-${idx}`;
+			const rawId = element.dataset.scrapbookId || `scrapbook-item-${idx}`;
+			let id = rawId;
+			let suffix = 2;
+			while (usedIds.has(id)) {
+				id = `${rawId}-${suffix++}`;
+			}
+			usedIds.add(id);
+			element.dataset.scrapbookId = id;
 			const nx = clamp(parseNumber(element.dataset.x, 50) / 100, 0.08, 0.92);
 			const ny = clamp(parseNumber(element.dataset.y, 50) / 100, 0.1, 0.9);
 			const rotDeg = parseNumber(element.dataset.rotation, 0);
