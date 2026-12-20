@@ -1,0 +1,222 @@
+---
+/**
+ * Reusable interactive sky background component.
+ * Renders a smooth scroll-reactive daytime -> sunset -> starry night sky
+ * with procedural morphing clouds and draggable sun, moon, clouds, and stars.
+ */
+---
+
+<div class="sky-root" data-sky-root>
+	<canvas class="sky-canvas" data-sky-canvas aria-hidden="true"></canvas>
+	<div class="sky-handles" data-sky-handles role="group" aria-label="Interactive sky elements"></div>
+	<div class="sky-live sr-only" data-sky-live aria-live="polite"></div>
+
+	<div class="sky-controls" role="region" aria-label="Sky controls">
+		<button
+			type="button"
+			class="sky-ctrl-btn"
+			data-sky-pause
+			aria-label="Pause sky animation"
+		>
+			Pause
+		</button>
+		<span class="sky-ctrl-sep" aria-hidden="true"></span>
+		<button
+			type="button"
+			class="sky-ctrl-btn sky-ctrl-reset"
+			data-sky-reset
+			aria-label="Reset sky arrangement"
+			disabled
+		>
+			Reset sky
+		</button>
+	</div>
+</div>
+
+<script>
+	import { SkyController } from '../scripts/sky/skyController';
+
+	const roots = document.querySelectorAll<HTMLElement>('[data-sky-root]');
+	const controllers: SkyController[] = [];
+
+	for (const root of roots) {
+		if (root.dataset.skyMounted === 'true') continue;
+		root.dataset.skyMounted = 'true';
+		controllers.push(SkyController.mount(root));
+	}
+
+	window.addEventListener('pagehide', () => {
+		for (const controller of controllers) {
+			controller.destroy();
+		}
+		controllers.length = 0;
+	});
+</script>
+
+<style>
+	.sky-root {
+		position: fixed;
+		inset: 0;
+		z-index: 0;
+		pointer-events: none;
+		overflow: hidden;
+	}
+
+	.sky-canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		display: block;
+		pointer-events: none;
+	}
+
+	.sky-handles {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+	}
+
+	:global(.sky-handle) {
+		position: fixed;
+		top: 0;
+		left: 0;
+		padding: 0;
+		margin: 0;
+		border: 0;
+		background: transparent;
+		border-radius: 9999px;
+		appearance: none;
+		pointer-events: none;
+		cursor: grab;
+		touch-action: none;
+		-webkit-user-select: none;
+		user-select: none;
+		-webkit-tap-highlight-color: transparent;
+		contain: layout style;
+	}
+
+	:global(.sky-handle--cloud) {
+		pointer-events: auto;
+	}
+
+	:global(.sky-handle--sun.is-active),
+	:global(.sky-handle--moon.is-active) {
+		pointer-events: auto;
+	}
+
+	:global(.sky-handle--star) {
+		width: 28px;
+		height: 28px;
+		pointer-events: none;
+	}
+
+	:global(.sky-handles.stars-active .sky-handle--star) {
+		pointer-events: auto;
+	}
+
+	:global(.sky-handle.is-dragging) {
+		cursor: grabbing;
+	}
+
+	:global(.sky-handle:focus-visible) {
+		outline: 2px solid rgba(255, 255, 255, 0.92);
+		outline-offset: 2px;
+		box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.45);
+	}
+
+	.sky-controls {
+		position: fixed;
+		right: 1rem;
+		bottom: 1rem;
+		z-index: 30;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		padding: 0.25rem 0.35rem;
+		border-radius: 9999px;
+		pointer-events: auto;
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+		background: rgba(255, 255, 255, 0.42);
+		border: 1px solid rgba(15, 23, 42, 0.12);
+		box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+		transition:
+			background-color 280ms ease,
+			border-color 280ms ease,
+			box-shadow 280ms ease;
+	}
+
+	:global(body[data-sky-tone='dark']) .sky-controls {
+		background: rgba(15, 23, 48, 0.56);
+		border-color: rgba(226, 232, 240, 0.16);
+		box-shadow: 0 6px 20px rgba(2, 6, 23, 0.35);
+	}
+
+	.sky-ctrl-sep {
+		width: 1px;
+		height: 12px;
+		background: rgba(15, 23, 42, 0.16);
+	}
+
+	:global(body[data-sky-tone='dark']) .sky-ctrl-sep {
+		background: rgba(226, 232, 240, 0.18);
+	}
+
+	.sky-ctrl-btn {
+		appearance: none;
+		border: 0;
+		background: transparent;
+		color: #1e293b;
+		font-family: inherit;
+		font-size: 0.75rem;
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: 0.01em;
+		padding: 0.38rem 0.62rem;
+		border-radius: 9999px;
+		cursor: pointer;
+		transition:
+			color 200ms ease,
+			background-color 150ms ease,
+			opacity 180ms ease,
+			scale 120ms ease;
+	}
+
+	:global(body[data-sky-tone='dark']) .sky-ctrl-btn {
+		color: #e2e8f0;
+	}
+
+	.sky-ctrl-btn:hover:not(:disabled) {
+		background: rgba(15, 23, 42, 0.08);
+	}
+
+	:global(body[data-sky-tone='dark']) .sky-ctrl-btn:hover:not(:disabled) {
+		background: rgba(255, 255, 255, 0.12);
+	}
+
+	.sky-ctrl-btn:active:not(:disabled) {
+		scale: 0.96;
+	}
+
+	.sky-ctrl-btn:disabled {
+		opacity: 0.44;
+		cursor: default;
+	}
+
+	.sky-ctrl-reset.is-dirty {
+		font-weight: 700;
+	}
+
+	.sky-ctrl-btn:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 2px;
+	}
+
+	@media (max-width: 640px) {
+		.sky-controls {
+			right: 0.75rem;
+			bottom: 0.75rem;
+		}
+	}
+</style>

@@ -287,3 +287,106 @@ a {
   color: #6b7280;
   margin-top: 0.75rem;
 }
+
+/* Interactive Sky Homepage Integration */
+html:has(body.has-sky) {
+  height: auto;
+  overflow-x: clip;
+}
+
+body.has-sky {
+  height: auto;
+  min-height: 290vh;
+  overflow-x: clip;
+  background: linear-gradient(180deg, #5b9ee0 0%, #82bce9 36%, #b4d8f6 72%, #e2f0fc 100%) fixed;
+  position: relative;
+}
+
+body.has-sky.sky-dragging,
+body.has-sky.sky-dragging * {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+body.has-sky header {
+  background: transparent;
+  position: relative;
+  z-index: 10;
+  pointer-events: none;
+}
+
+body.has-sky header h2 a,
+body.has-sky header .internal-links a,
+body.has-sky header .social-links a {
+  pointer-events: auto;
+  color: rgb(var(--black));
+}
+
+body.has-sky main {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+body.has-sky main > h1,
+body.has-sky main > p:not(.sky-scroll-cue) {
+  pointer-events: auto;
+  color: #161e2e;
+  text-shadow: 0 1px 16px rgba(255, 255, 255, 0.25);
+}
+
+body.has-sky main > .site-title {
+  color: #0b101b;
+}
+
+body.has-sky main > .site-subtitle {
+  color: #364154;
+}
+
+.sky-scroll-cue {
+  margin-top: 1.75rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.01em;
+  color: rgba(15, 23, 42, 0.58);
+  transition: opacity 220ms ease;
+  pointer-events: none;
+}
+
+body.has-sky .footer {
+  margin-top: auto;
+  padding-top: 1.25rem;
+  padding-bottom: 4rem;
+  pointer-events: auto;
+  border-top-color: rgba(15, 23, 42, 0.14);
+  transition: border-color 300ms ease;
+}
+
+body.has-sky .footer-nav {
+  margin-top: 1.5rem;
+}
+
+body.has-sky .footer-nav a {
+  transition: color 250ms ease, transform 0.2s ease;
+}
+
+body.has-sky[data-sky-tone="dark"] .footer {
+  border-top-color: rgba(226, 232, 240, 0.2);
+}
+
+body.has-sky[data-sky-tone="dark"] .footer-nav a {
+  color: #e2e8f0;
+  text-decoration-color: rgba(165, 180, 252, 0.72);
+  text-shadow: 0 1px 10px rgba(4, 9, 24, 0.55);
+}
+
+body.has-sky[data-sky-tone="dark"] .footer-nav a:hover {
+  color: #ffffff;
+}
+
+body.has-sky a:focus-visible,
+body.has-sky button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
