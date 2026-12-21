@@ -188,6 +188,43 @@ hr {
   margin-bottom: 1.35rem;
 }
 
+.hero-photos {
+  display: grid;
+  grid-template-columns: 1.56fr 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: clamp(0.5rem, 1.5vw, 0.75rem);
+  max-width: 640px;
+  margin-top: 1.5rem;
+  margin-bottom: 2.25rem;
+}
+
+.hero-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  border-radius: 0;
+  box-shadow: 0 6px 20px rgba(var(--black), 0.08);
+}
+
+.hero-photo--primary {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  height: 100%;
+  aspect-ratio: 3 / 4;
+}
+
+.hero-photo--banner {
+  grid-column: 2 / 4;
+  grid-row: 1;
+  aspect-ratio: 2493 / 817;
+}
+
+.hero-photo--secondary {
+  grid-row: 2;
+  aspect-ratio: 3 / 4;
+}
+
 .site-subtitle {
   margin-top: -1.25rem;
   margin-bottom: 1.5rem;
