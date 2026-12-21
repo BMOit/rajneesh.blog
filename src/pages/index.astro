@@ -1,9 +1,7 @@
 ---
 import BaseHead from "../components/BaseHead.astro";
+import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
-import ScrapbookCollage from "../components/ScrapbookCollage.astro";
-import SkyBackground from "../components/SkyBackground.astro";
-import { SCRAPBOOK_ITEMS } from "../data/scrapbook";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 ---
 
@@ -12,35 +10,25 @@ import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 	</head>
-	<body class="has-sky">
-		<SkyBackground />
+	<body>
 		<Header />
 		<main>
-			<section class="hero-intro">
-				<h1 class="site-title">Rajneesh </h1>
-				<p class="site-subtitle">Computer Science student · Coding & Design</p>
+			<h1 class="site-title">Rajneesh </h1>
+			<p class="site-subtitle">Computer Science student · Coding & Design</p>
 
-				<p>
-					Third-year student interested in coding and design.
-				</p>
+			<p>
+				Third-year student interested in coding and design.
+			</p>
 
-				<p>
-					Focused on building clean, practical digital products through thoughtful
-					problem-solving and interface design.
-				</p>
+			<p>
+				Focused on building clean, practical digital products through thoughtful
+				problem-solving and interface design.
+			</p>
 
-				<p>
-					Currently exploring UI/UX with Figma and translating ideas into structured
-					designs and working code.
-				</p>
-
-				<p class="sky-scroll-cue" data-sky-scroll-cue aria-hidden="true">
-					Scroll to drift from day into night · drag the sun, the moon and the clouds
-				</p>
-			</section>
-
-			<ScrapbookCollage items={SCRAPBOOK_ITEMS} />
-
+			<p>
+				Currently exploring UI/UX with Figma and translating ideas into structured
+				designs and working code.
+			</p>
 			<footer class="footer">
 				<nav class="footer-nav">
 					<a href="/about">About</a>
