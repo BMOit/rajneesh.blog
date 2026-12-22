@@ -1,5 +1,6 @@
 ---
 import SceneryHero from '../assets/scenery.jpg';
+import NameWithArt from '../components/NameWithArt.astro';
 import Layout from '../layouts/BlogPost.astro';
 import ogImage from "/og-main.png";
 ---
@@ -8,6 +9,9 @@ import ogImage from "/og-main.png";
   description="about me"
   pubDate={new Date('January 17 2026')}
 >
+	<Fragment slot="heading">
+		<h1>About <NameWithArt /></h1>
+	</Fragment>
 
 <main>
 	<!-- <section class="photo-strip">
