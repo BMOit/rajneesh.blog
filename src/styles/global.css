@@ -205,6 +205,196 @@ hr {
   user-select: none;
 }
 
+.home-main,
+.about-main {
+  position: relative;
+}
+
+.scattered-doodles {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  user-select: none;
+}
+
+.scattered-doodle {
+  position: absolute;
+  display: block;
+  height: auto;
+  max-width: none;
+  border-radius: 0;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  --doodle-dx: 0px;
+  --doodle-dy: 0px;
+  --doodle-rotate: 0deg;
+  --doodle-scale: 1;
+  transform: translate3d(var(--doodle-dx), var(--doodle-dy), 0)
+    rotate(var(--doodle-rotate))
+    scale(var(--doodle-scale));
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 180ms ease;
+}
+
+.scattered-doodle.is-dragging {
+  cursor: grabbing;
+  --doodle-scale: 1.07;
+  transition: filter 140ms ease;
+  filter: drop-shadow(0 10px 18px rgba(var(--black), 0.14));
+}
+
+/* Home desktop scattered placement */
+.scattered-doodles--home .scattered-doodle--d1 {
+  top: 1.6rem;
+  right: 1.5rem;
+  width: 56px;
+  --doodle-rotate: 7deg;
+}
+
+.scattered-doodles--home .scattered-doodle--d2 {
+  top: 12.5rem;
+  left: -6.8rem;
+  width: 82px;
+  --doodle-rotate: -7deg;
+}
+
+.scattered-doodles--home .scattered-doodle--d3 {
+  top: 18rem;
+  right: -9rem;
+  width: 88px;
+  --doodle-rotate: 5deg;
+}
+
+.scattered-doodles--home .scattered-doodle--d4 {
+  top: 38.5rem;
+  right: -6.8rem;
+  width: 76px;
+  --doodle-rotate: -6deg;
+}
+
+.scattered-doodles--home .scattered-doodle--d5 {
+  top: 41.5rem;
+  left: -6.6rem;
+  width: 62px;
+  --doodle-rotate: -8deg;
+}
+
+.scattered-doodles--home .scattered-doodle--d6 {
+  bottom: 6.4rem;
+  right: 3rem;
+  width: 80px;
+  --doodle-rotate: -4deg;
+}
+
+/* About desktop scattered placement */
+.scattered-doodles--about .scattered-doodle--d1 {
+  top: 2rem;
+  left: -6.2rem;
+  width: 54px;
+  --doodle-rotate: -7deg;
+}
+
+.scattered-doodles--about .scattered-doodle--d2 {
+  top: 4.8rem;
+  right: -6.8rem;
+  width: 80px;
+  --doodle-rotate: 6deg;
+}
+
+.scattered-doodles--about .scattered-doodle--d3 {
+  top: 32%;
+  left: -7.2rem;
+  width: 88px;
+  --doodle-rotate: -5deg;
+}
+
+.scattered-doodles--about .scattered-doodle--d4 {
+  top: 53%;
+  right: -6.8rem;
+  width: 76px;
+  --doodle-rotate: -6deg;
+}
+
+.scattered-doodles--about .scattered-doodle--d5 {
+  top: 75%;
+  left: -6.2rem;
+  width: 58px;
+  --doodle-rotate: 8deg;
+}
+
+.scattered-doodles--about .scattered-doodle--d6 {
+  bottom: 2.5rem;
+  right: -6.8rem;
+  width: 82px;
+  --doodle-rotate: 5deg;
+}
+
+@media (max-width: 1060px) {
+  .scattered-doodles {
+    position: relative;
+    height: 252px;
+    margin: 2rem 0 0;
+  }
+
+  .home-main .footer {
+    margin-top: 2rem;
+  }
+
+  .scattered-doodles .scattered-doodle {
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+  }
+
+  .scattered-doodles .scattered-doodle--d1 {
+    top: 4px;
+    left: 2%;
+    width: 46px;
+    --doodle-rotate: -9deg;
+  }
+
+  .scattered-doodles .scattered-doodle--d2 {
+    top: 56px;
+    left: 29%;
+    width: 64px;
+    --doodle-rotate: 6deg;
+  }
+
+  .scattered-doodles .scattered-doodle--d3 {
+    top: 0;
+    right: 0;
+    width: 70px;
+    --doodle-rotate: -6deg;
+  }
+
+  .scattered-doodles .scattered-doodle--d4 {
+    top: 146px;
+    left: 0;
+    width: 60px;
+    --doodle-rotate: -8deg;
+  }
+
+  .scattered-doodles .scattered-doodle--d5 {
+    top: 174px;
+    left: 40%;
+    width: 48px;
+    --doodle-rotate: 10deg;
+  }
+
+  .scattered-doodles .scattered-doodle--d6 {
+    top: 120px;
+    right: 0;
+    width: 66px;
+    --doodle-rotate: 5deg;
+  }
+}
+
 .hero-photos {
   display: grid;
   grid-template-columns: 1.56fr 1fr 1fr;

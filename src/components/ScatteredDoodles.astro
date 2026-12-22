@@ -1,0 +1,47 @@
+---
+interface DoodleSpec {
+	id: string;
+	src: string;
+	label: string;
+	width: number;
+	height: number;
+	eager?: boolean;
+}
+
+interface Props {
+	variant?: 'home' | 'about';
+}
+
+const { variant = 'home' } = Astro.props;
+
+const DOODLES: DoodleSpec[] = [
+	{ id: 'd1', src: '/art4.svg', label: 'Camera doodle', width: 403, height: 520, eager: true },
+	{ id: 'd2', src: '/art5.svg', label: 'Drawing doodle', width: 790, height: 904, eager: true },
+	{ id: 'd3', src: '/art3.svg', label: 'Coding doodle', width: 971, height: 904 },
+	{ id: 'd4', src: '/art5.svg', label: 'Drawing doodle', width: 790, height: 904 },
+	{ id: 'd5', src: '/art4.svg', label: 'Camera doodle', width: 403, height: 520 },
+	{ id: 'd6', src: '/art3.svg', label: 'Coding doodle', width: 971, height: 904 },
+];
+---
+
+<div class={`scattered-doodles scattered-doodles--${variant}`}>
+	{
+		DOODLES.map((doodle) => (
+			<img
+				src={doodle.src}
+				alt={doodle.label}
+				width={doodle.width}
+				height={doodle.height}
+				loading={doodle.eager ? 'eager' : 'lazy'}
+				decoding="async"
+				draggable="false"
+				class={`scattered-doodle scattered-doodle--${doodle.id}`}
+			/>
+		))
+	}
+</div>
+
+<script>
+	import { initDraggableDoodles } from '../scripts/draggableDoodles';
+	initDraggableDoodles();
+</script>

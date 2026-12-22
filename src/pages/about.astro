@@ -1,6 +1,7 @@
 ---
 import SceneryHero from '../assets/scenery.jpg';
 import NameWithArt from '../components/NameWithArt.astro';
+import ScatteredDoodles from '../components/ScatteredDoodles.astro';
 import Layout from '../layouts/BlogPost.astro';
 import ogImage from "/og-main.png";
 ---
@@ -13,7 +14,7 @@ import ogImage from "/og-main.png";
 		<h1>About <NameWithArt /></h1>
 	</Fragment>
 
-<main>
+<main class="about-main">
 	<!-- <section class="photo-strip">
 		<img src="/IMG_1240-2.webp" alt="Photo 1" /> 
 		<img src="/IMG_2729-2.webp" alt="Photo 2" />
@@ -66,5 +67,6 @@ import ogImage from "/og-main.png";
 			<img src="/img18.webp" alt="photo 18" />
 		</section> 
 
+	<ScatteredDoodles variant="about" />
 </main>
 
