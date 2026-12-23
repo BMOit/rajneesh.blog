@@ -274,16 +274,16 @@ hr {
 
 /* Home desktop scattered placement */
 .scattered-doodles--home .scattered-doodle--d1 {
-  top: 1.6rem;
-  right: -3.5rem;
+  top: 2rem;
+  right: -4rem;
   width: 56px;
   --doodle-rotate: 7deg;
 }
 
 .scattered-doodles--home .scattered-doodle--d2 {
-  top: 12.5rem;
+  top: 15.5rem;
   left: calc(-1 * clamp(6.5rem, 50vw - 23.5rem, 13.5rem));
-  width: 82px;
+  width: 80px;
   --doodle-rotate: -7deg;
 }
 
@@ -295,73 +295,38 @@ hr {
 }
 
 .scattered-doodles--home .scattered-doodle--d4 {
-  top: 3.2rem;
-  left: -5.2rem;
-  width: 58px;
+  top: 2.8rem;
+  left: -5rem;
+  width: 56px;
   --doodle-rotate: -11deg;
 }
 
 .scattered-doodles--home .scattered-doodle--d5 {
-  bottom: 5.3rem;
+  bottom: 4.5rem;
   left: calc(-1 * clamp(6.5rem, 50vw - 23.5rem, 12.5rem));
   width: 118px;
   --doodle-rotate: 0deg;
 }
 
-.scattered-doodles--home .scattered-doodle--d6 {
-  top: 25rem;
-  left: -4.6rem;
-  width: 50px;
-  --doodle-rotate: 6deg;
-}
-
 .scattered-doodles--home .scattered-doodle--d7 {
-  top: 36.5rem;
-  left: calc(-1 * clamp(6.5rem, 50vw - 23.5rem, 13rem));
+  top: 36rem;
+  left: -5.4rem;
   width: 46px;
   --doodle-rotate: -5deg;
 }
 
-.scattered-doodles--home .scattered-doodle--d8 {
-  top: 0.6rem;
-  right: 11rem;
-  width: 52px;
-  --doodle-rotate: -9deg;
-}
-
-.scattered-doodles--home .scattered-doodle--d9 {
-  top: 29rem;
-  right: -5.2rem;
-  width: 52px;
-  --doodle-rotate: 11deg;
-}
-
-.scattered-doodles--home .scattered-doodle--d10 {
-  top: 50rem;
-  left: -5.8rem;
-  width: 72px;
-  --doodle-rotate: -8deg;
-}
-
-.scattered-doodles--home .scattered-doodle--d11 {
-  bottom: 8rem;
-  right: -7.5rem;
-  width: 110px;
-  --doodle-rotate: -3deg;
-}
-
 .scattered-doodles--home .scattered-doodle--d12 {
-  top: 39.5rem;
-  right: calc(-1 * clamp(7rem, 50vw - 23.5rem, 13.5rem));
+  top: 38rem;
+  right: -6rem;
   width: 78px;
   --doodle-rotate: 6deg;
 }
 
-.scattered-doodles--home .scattered-doodle--d13 {
-  top: 9.5rem;
-  right: -5rem;
+.scattered-doodles--home .scattered-doodle--d17 {
+  bottom: 3rem;
+  right: calc(-1 * clamp(6.5rem, 50vw - 23.5rem, 13rem));
   width: 44px;
-  --doodle-rotate: 8deg;
+  --doodle-rotate: 6deg;
 }
 
 /* About desktop scattered placement */
@@ -380,86 +345,114 @@ hr {
 }
 
 .scattered-doodles--about .scattered-doodle--d3 {
-  top: 32%;
+  top: 28%;
   left: -6.4rem;
   width: 88px;
   --doodle-rotate: -5deg;
 }
 
 .scattered-doodles--about .scattered-doodle--d4 {
-  top: 17%;
+  top: 14%;
   right: calc(-1 * clamp(6rem, 50vw - 23.5rem, 13rem));
   width: 58px;
   --doodle-rotate: 10deg;
 }
 
 .scattered-doodles--about .scattered-doodle--d5 {
-  bottom: 1.5rem;
+  bottom: 1.2rem;
   right: -8.2rem;
   width: 118px;
   --doodle-rotate: -2deg;
 }
 
 .scattered-doodles--about .scattered-doodle--d6 {
-  top: 19%;
+  top: 15%;
   left: calc(-1 * clamp(6rem, 50vw - 23.5rem, 13rem));
   width: 50px;
   --doodle-rotate: 5deg;
 }
 
 .scattered-doodles--about .scattered-doodle--d7 {
-  top: 47%;
-  left: calc(-1 * clamp(6rem, 50vw - 23.5rem, 13rem));
+  top: 53%;
+  left: -5.6rem;
   width: 46px;
   --doodle-rotate: -6deg;
 }
 
 .scattered-doodles--about .scattered-doodle--d8 {
-  top: 29%;
+  top: 24%;
   right: -5.4rem;
   width: 54px;
   --doodle-rotate: -9deg;
 }
 
 .scattered-doodles--about .scattered-doodle--d9 {
-  top: 43%;
+  top: 35%;
   right: calc(-1 * clamp(6rem, 50vw - 23.5rem, 13rem));
   width: 52px;
   --doodle-rotate: 11deg;
 }
 
 .scattered-doodles--about .scattered-doodle--d10 {
-  top: 63%;
+  top: 79%;
   left: -6.2rem;
   width: 72px;
   --doodle-rotate: -7deg;
 }
 
 .scattered-doodles--about .scattered-doodle--d11 {
-  top: 76%;
+  top: 80%;
   right: calc(-1 * clamp(7rem, 50vw - 23.5rem, 14rem));
   width: 112px;
   --doodle-rotate: 3deg;
 }
 
 .scattered-doodles--about .scattered-doodle--d12 {
-  top: 58%;
+  top: 69%;
   right: -6.8rem;
   width: 78px;
   --doodle-rotate: 6deg;
 }
 
 .scattered-doodles--about .scattered-doodle--d13 {
-  bottom: 5.5%;
+  top: 57%;
+  right: calc(-1 * clamp(6rem, 50vw - 23.5rem, 13rem));
+  width: 54px;
+  --doodle-rotate: 5deg;
+}
+
+.scattered-doodles--about .scattered-doodle--d14 {
+  top: 41%;
+  left: calc(-1 * clamp(6rem, 50vw - 23.5rem, 13rem));
+  width: 64px;
+  --doodle-rotate: -8deg;
+}
+
+.scattered-doodles--about .scattered-doodle--d15 {
+  top: 66%;
+  left: calc(-1 * clamp(6rem, 50vw - 23.5rem, 13.5rem));
+  width: 62px;
+  --doodle-rotate: 7deg;
+}
+
+.scattered-doodles--about .scattered-doodle--d16 {
+  top: 46%;
+  right: -5.6rem;
+  width: 58px;
+  --doodle-rotate: -10deg;
+}
+
+.scattered-doodles--about .scattered-doodle--d17 {
+  bottom: 2rem;
   left: calc(-1 * clamp(6rem, 50vw - 23.5rem, 12.5rem));
   width: 44px;
-  --doodle-rotate: -8deg;
+  --doodle-rotate: -7deg;
 }
 
 @media (max-width: 1060px) {
   .scattered-doodles {
     position: relative;
-    height: 462px;
+    height: 556px;
     margin: 2rem 0 0;
   }
 
@@ -496,35 +489,35 @@ hr {
   }
 
   .scattered-doodles .scattered-doodle--d4 {
-    top: 108px;
+    top: 106px;
     left: 5%;
     width: 48px;
     --doodle-rotate: -10deg;
   }
 
   .scattered-doodles .scattered-doodle--d5 {
-    top: 392px;
-    left: 6%;
+    top: 472px;
+    left: 8%;
     width: 96px;
     --doodle-rotate: 0deg;
   }
 
   .scattered-doodles .scattered-doodle--d6 {
-    top: 118px;
+    top: 112px;
     left: 40%;
     width: 42px;
     --doodle-rotate: 7deg;
   }
 
   .scattered-doodles .scattered-doodle--d7 {
-    top: 196px;
+    top: 178px;
     left: 39%;
     width: 38px;
     --doodle-rotate: -5deg;
   }
 
   .scattered-doodles .scattered-doodle--d8 {
-    top: 94px;
+    top: 96px;
     right: 4%;
     width: 46px;
     --doodle-rotate: 8deg;
@@ -538,14 +531,14 @@ hr {
   }
 
   .scattered-doodles .scattered-doodle--d10 {
-    top: 282px;
+    top: 274px;
     left: 2%;
     width: 58px;
     --doodle-rotate: -7deg;
   }
 
   .scattered-doodles .scattered-doodle--d11 {
-    top: 274px;
+    top: 268px;
     right: 0;
     width: 72px;
     --doodle-rotate: -3deg;
@@ -559,10 +552,85 @@ hr {
   }
 
   .scattered-doodles .scattered-doodle--d13 {
-    top: 298px;
-    left: 39%;
+    top: 360px;
+    left: 40%;
+    width: 42px;
+    --doodle-rotate: 5deg;
+  }
+
+  .scattered-doodles .scattered-doodle--d14 {
+    top: 294px;
+    left: 38%;
+    width: 50px;
+    --doodle-rotate: -8deg;
+  }
+
+  .scattered-doodles .scattered-doodle--d15 {
+    top: 374px;
+    left: 4%;
+    width: 48px;
+    --doodle-rotate: 7deg;
+  }
+
+  .scattered-doodles .scattered-doodle--d16 {
+    top: 382px;
+    right: 5%;
+    width: 46px;
+    --doodle-rotate: -10deg;
+  }
+
+  .scattered-doodles .scattered-doodle--d17 {
+    top: 452px;
+    right: 14%;
     width: 34px;
-    --doodle-rotate: 9deg;
+    --doodle-rotate: 6deg;
+  }
+
+  .scattered-doodles--home {
+    height: 305px;
+  }
+
+  .scattered-doodles--home .scattered-doodle--d4 {
+    top: 18px;
+    left: 16%;
+  }
+
+  .scattered-doodles--home .scattered-doodle--d1 {
+    top: 10px;
+    left: auto;
+    right: 16%;
+  }
+
+  .scattered-doodles--home .scattered-doodle--d2 {
+    top: 104px;
+    left: 4%;
+  }
+
+  .scattered-doodles--home .scattered-doodle--d7 {
+    top: 94px;
+    left: 44%;
+  }
+
+  .scattered-doodles--home .scattered-doodle--d3 {
+    top: 112px;
+    right: 3%;
+    width: 66px;
+  }
+
+  .scattered-doodles--home .scattered-doodle--d5 {
+    top: 222px;
+    left: 6%;
+  }
+
+  .scattered-doodles--home .scattered-doodle--d12 {
+    top: 206px;
+    left: 44%;
+    right: auto;
+  }
+
+  .scattered-doodles--home .scattered-doodle--d17 {
+    top: 202px;
+    right: 8%;
   }
 }
 
