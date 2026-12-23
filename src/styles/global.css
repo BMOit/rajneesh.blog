@@ -275,49 +275,49 @@ hr {
 /* Home desktop scattered placement */
 .scattered-doodles--home .scattered-doodle--d1 {
   top: 1.6rem;
-  right: 1.5rem;
+  right: -3.5rem;
   width: 56px;
   --doodle-rotate: 7deg;
 }
 
 .scattered-doodles--home .scattered-doodle--d2 {
   top: 12.5rem;
-  left: -6.8rem;
+  left: calc(-1 * clamp(6.5rem, 50vw - 23.5rem, 13.5rem));
   width: 82px;
   --doodle-rotate: -7deg;
 }
 
 .scattered-doodles--home .scattered-doodle--d3 {
   top: 18rem;
-  right: -9rem;
+  right: calc(-1 * clamp(7rem, 50vw - 23.5rem, 13.5rem));
   width: 88px;
   --doodle-rotate: 5deg;
 }
 
 .scattered-doodles--home .scattered-doodle--d4 {
   top: 3.2rem;
-  left: -6.2rem;
+  left: -5.2rem;
   width: 58px;
   --doodle-rotate: -11deg;
 }
 
 .scattered-doodles--home .scattered-doodle--d5 {
   bottom: 5.3rem;
-  left: 2rem;
+  left: calc(-1 * clamp(6.5rem, 50vw - 23.5rem, 12.5rem));
   width: 118px;
   --doodle-rotate: 0deg;
 }
 
 .scattered-doodles--home .scattered-doodle--d6 {
   top: 25rem;
-  left: -4.8rem;
+  left: -4.6rem;
   width: 50px;
   --doodle-rotate: 6deg;
 }
 
 .scattered-doodles--home .scattered-doodle--d7 {
   top: 36.5rem;
-  left: -6rem;
+  left: calc(-1 * clamp(6.5rem, 50vw - 23.5rem, 13rem));
   width: 46px;
   --doodle-rotate: -5deg;
 }
@@ -331,35 +331,35 @@ hr {
 
 .scattered-doodles--home .scattered-doodle--d9 {
   top: 29rem;
-  right: -5.4rem;
+  right: -5.2rem;
   width: 52px;
   --doodle-rotate: 11deg;
 }
 
 .scattered-doodles--home .scattered-doodle--d10 {
   top: 50rem;
-  left: -7.5rem;
+  left: -5.8rem;
   width: 72px;
   --doodle-rotate: -8deg;
 }
 
 .scattered-doodles--home .scattered-doodle--d11 {
   bottom: 8rem;
-  right: -9.2rem;
+  right: -7.5rem;
   width: 110px;
   --doodle-rotate: -3deg;
 }
 
 .scattered-doodles--home .scattered-doodle--d12 {
   top: 39.5rem;
-  right: -8rem;
+  right: calc(-1 * clamp(7rem, 50vw - 23.5rem, 13.5rem));
   width: 78px;
   --doodle-rotate: 6deg;
 }
 
 .scattered-doodles--home .scattered-doodle--d13 {
   top: 9.5rem;
-  right: -5.2rem;
+  right: -5rem;
   width: 44px;
   --doodle-rotate: 8deg;
 }
@@ -367,91 +367,91 @@ hr {
 /* About desktop scattered placement */
 .scattered-doodles--about .scattered-doodle--d1 {
   top: 2rem;
-  left: -6.2rem;
+  left: -5.4rem;
   width: 54px;
   --doodle-rotate: -7deg;
 }
 
 .scattered-doodles--about .scattered-doodle--d2 {
   top: 4.8rem;
-  right: -6.8rem;
+  right: -6rem;
   width: 80px;
   --doodle-rotate: 6deg;
 }
 
 .scattered-doodles--about .scattered-doodle--d3 {
   top: 32%;
-  left: -7.2rem;
+  left: -6.4rem;
   width: 88px;
   --doodle-rotate: -5deg;
 }
 
 .scattered-doodles--about .scattered-doodle--d4 {
   top: 17%;
-  right: -5.4rem;
+  right: calc(-1 * clamp(6rem, 50vw - 23.5rem, 13rem));
   width: 58px;
   --doodle-rotate: 10deg;
 }
 
 .scattered-doodles--about .scattered-doodle--d5 {
   bottom: 1.5rem;
-  right: -9.2rem;
+  right: -8.2rem;
   width: 118px;
   --doodle-rotate: -2deg;
 }
 
 .scattered-doodles--about .scattered-doodle--d6 {
   top: 19%;
-  left: -4.8rem;
+  left: calc(-1 * clamp(6rem, 50vw - 23.5rem, 13rem));
   width: 50px;
   --doodle-rotate: 5deg;
 }
 
 .scattered-doodles--about .scattered-doodle--d7 {
   top: 47%;
-  left: -5.8rem;
+  left: calc(-1 * clamp(6rem, 50vw - 23.5rem, 13rem));
   width: 46px;
   --doodle-rotate: -6deg;
 }
 
 .scattered-doodles--about .scattered-doodle--d8 {
   top: 29%;
-  right: -6rem;
+  right: -5.4rem;
   width: 54px;
   --doodle-rotate: -9deg;
 }
 
 .scattered-doodles--about .scattered-doodle--d9 {
   top: 43%;
-  right: -5.2rem;
+  right: calc(-1 * clamp(6rem, 50vw - 23.5rem, 13rem));
   width: 52px;
   --doodle-rotate: 11deg;
 }
 
 .scattered-doodles--about .scattered-doodle--d10 {
   top: 63%;
-  left: -7.6rem;
+  left: -6.2rem;
   width: 72px;
   --doodle-rotate: -7deg;
 }
 
 .scattered-doodles--about .scattered-doodle--d11 {
   top: 76%;
-  right: -9.4rem;
+  right: calc(-1 * clamp(7rem, 50vw - 23.5rem, 14rem));
   width: 112px;
   --doodle-rotate: 3deg;
 }
 
 .scattered-doodles--about .scattered-doodle--d12 {
   top: 58%;
-  right: -7.8rem;
+  right: -6.8rem;
   width: 78px;
   --doodle-rotate: 6deg;
 }
 
 .scattered-doodles--about .scattered-doodle--d13 {
   bottom: 5.5%;
-  left: -5.4rem;
+  left: calc(-1 * clamp(6rem, 50vw - 23.5rem, 12.5rem));
   width: 44px;
   --doodle-rotate: -8deg;
 }
