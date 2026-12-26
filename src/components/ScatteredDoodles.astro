@@ -9,11 +9,35 @@ interface DoodleSpec {
 	onHome?: boolean;
 }
 
+type DoodleBand =
+	| 'home-1'
+	| 'home-2'
+	| 'home-3'
+	| 'about-1'
+	| 'about-2'
+	| 'about-3'
+	| 'about-4'
+	| 'about-5'
+	| 'about-6';
+
 interface Props {
 	variant?: 'home' | 'about';
+	band?: DoodleBand;
 }
 
-const { variant = 'home' } = Astro.props;
+const { variant = 'home', band } = Astro.props;
+
+const BAND_IDS: Record<DoodleBand, string[]> = {
+	'home-1': ['d4', 'd1'],
+	'home-2': ['d2', 'd7', 'd3'],
+	'home-3': ['d5', 'd12', 'd17'],
+	'about-1': ['d1', 'd4', 'd2'],
+	'about-2': ['d6', 'd3', 'd14'],
+	'about-3': ['d8', 'd7', 'd12'],
+	'about-4': ['d9', 'd16', 'd10'],
+	'about-5': ['d15', 'd13', 'd11'],
+	'about-6': ['d5', 'd17'],
+};
 
 const DOODLES: DoodleSpec[] = [
 	{ id: 'd1', src: '/art4.svg', label: 'Camera doodle', width: 403, height: 520, eager: true, onHome: true },
@@ -35,10 +59,22 @@ const DOODLES: DoodleSpec[] = [
 	{ id: 'd17', src: '/art19.svg', label: 'Ice cream cone doodle', width: 349, height: 914, onHome: true },
 ];
 
-const visibleDoodles = variant === 'home' ? DOODLES.filter((d) => d.onHome) : DOODLES;
+const bandOrder = band ? BAND_IDS[band] : null;
+const visibleDoodles = bandOrder
+	? bandOrder.map((id) => DOODLES.find((d) => d.id === id)).filter((d): d is DoodleSpec => Boolean(d))
+	: variant === 'home'
+		? DOODLES.filter((d) => d.onHome)
+		: DOODLES;
 ---
 
-<div class={`scattered-doodles scattered-doodles--${variant}`}>
+<div
+	class:list={[
+		'scattered-doodles',
+		`scattered-doodles--${variant}`,
+		band && 'scattered-doodle-band',
+		band && `scattered-doodle-band--${band}`,
+	]}
+>
 	{
 		visibleDoodles.map((doodle) => (
 			<img

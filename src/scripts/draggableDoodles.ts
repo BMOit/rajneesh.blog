@@ -11,6 +11,7 @@ interface DragOffset {
 }
 
 const offsets = new WeakMap<HTMLElement, DragOffset>();
+let resizeListenerBound = false;
 
 function getScrollTop(): number {
 	return window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
@@ -125,9 +126,11 @@ export function initDraggableDoodles(): void {
 		el.addEventListener('pointercancel', finishDrag);
 	}
 
+	if (resizeListenerBound) return;
+	resizeListenerBound = true;
 	window.addEventListener('resize', () => {
 		const viewportW = document.documentElement.clientWidth;
-		for (const el of doodles) {
+		for (const el of document.querySelectorAll<HTMLElement>('.scattered-doodle')) {
 			const state = offsets.get(el);
 			if (!state || (state.dx === 0 && state.dy === 0)) continue;
 			const rect = el.getBoundingClientRect();
