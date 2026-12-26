@@ -61,18 +61,22 @@ main p {
   max-width: 680px;
 }
 
-html,
-body {
-  height: 100%;
+html {
   margin: 0;
-  overflow-x: hidden;
-
+  overflow-x: clip;
 }
 
 body {
   display: flex;
   flex-direction: column;
-  min-height: 105vh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+header,
+footer {
+  flex-shrink: 0;
 }
 
 main {
@@ -693,8 +697,9 @@ a {
 }
 
 .footer {
-  margin-top: 8rem;
-  padding-top: 0.2rem;
+  margin-top: 4.5rem;
+  padding-top: 1.75rem;
+  padding-bottom: 4.5rem;
   border-top: 1px solid rgb(var(--gray-light));
 }
 
@@ -705,7 +710,7 @@ a {
   gap: 1.5rem;
 
   max-width: 900px;
-  margin: 3rem auto 0;
+  margin: 0 auto;
   padding: 0 1rem;
 
   font-size: inherit;
@@ -717,11 +722,11 @@ a {
   text-underline-offset: 4px;
   font-weight: 500;
   white-space: nowrap;
+  transition: transform 0.2s ease, color 0.2s ease;
 }
 
 .footer-nav a:hover {
   color: #111827;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
   transform: translateY(-2px);
 }
 
