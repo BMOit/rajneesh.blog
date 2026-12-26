@@ -1,3 +1,10 @@
+import {
+	initIllustrationNotes,
+	positionIllustrationNote,
+	syncNoteForDraggedDoodle,
+	toggleIllustrationNote,
+} from './illustrationNotes';
+
 interface DragOffset {
 	dx: number;
 	dy: number;
@@ -30,6 +37,7 @@ function clamp(val: number, min: number, max: number): number {
 }
 
 export function initDraggableDoodles(): void {
+	initIllustrationNotes();
 	const doodles = Array.from(document.querySelectorAll<HTMLElement>('.scattered-doodle'));
 	if (doodles.length === 0) return;
 
@@ -38,6 +46,7 @@ export function initDraggableDoodles(): void {
 	for (const el of doodles) {
 		if (el.dataset.dragInit === '1') continue;
 		el.dataset.dragInit = '1';
+		if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
 		offsets.set(el, { dx: 0, dy: 0 });
 
 		let activePointerId: number | null = null;
@@ -82,10 +91,15 @@ export function initDraggableDoodles(): void {
 		el.addEventListener('pointermove', (e) => {
 			if (e.pointerId !== activePointerId) return;
 
-			const nextDx = clamp(baseDx + (e.clientX - startClientX), minDx, maxDx);
-			const nextDy = clamp(baseDy + (e.clientY - startClientY), minDy, maxDy);
+			const deltaX = e.clientX - startClientX;
+			const deltaY = e.clientY - startClientY;
+			const nextDx = clamp(baseDx + deltaX, minDx, maxDx);
+			const nextDy = clamp(baseDy + deltaY, minDy, maxDy);
 			offsets.set(el, { dx: nextDx, dy: nextDy });
 			applyOffset(el, nextDx, nextDy);
+			if (Math.hypot(deltaX, deltaY) >= 6) {
+				syncNoteForDraggedDoodle(el);
+			}
 		});
 
 		const finishDrag = (e: PointerEvent) => {
@@ -95,7 +109,17 @@ export function initDraggableDoodles(): void {
 			if (el.hasPointerCapture(e.pointerId)) {
 				el.releasePointerCapture(e.pointerId);
 			}
+			if (e.type === 'pointerup' && Math.hypot(e.clientX - startClientX, e.clientY - startClientY) < 6) {
+				toggleIllustrationNote(el);
+			}
 		};
+
+		el.addEventListener('keydown', (e) => {
+			if (e.key === 'Enter' || e.key === ' ') {
+				e.preventDefault();
+				toggleIllustrationNote(el);
+			}
+		});
 
 		el.addEventListener('pointerup', finishDrag);
 		el.addEventListener('pointercancel', finishDrag);
@@ -115,5 +139,6 @@ export function initDraggableDoodles(): void {
 				applyOffset(el, state.dx, state.dy);
 			}
 		}
+		positionIllustrationNote();
 	});
 }

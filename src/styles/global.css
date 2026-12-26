@@ -231,8 +231,17 @@ hr {
   max-width: none;
   height: auto;
   border-radius: 0;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
   user-select: none;
+  -webkit-user-drag: none;
+}
+
+.scattered-doodle:focus-visible,
+.name-art-doodle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 
 .home-main,
@@ -274,6 +283,103 @@ hr {
   --doodle-scale: 1.07;
   transition: filter 140ms ease;
   filter: drop-shadow(0 10px 18px rgba(var(--black), 0.14));
+}
+
+.doodle-note {
+  position: absolute;
+  z-index: 60;
+  display: none;
+  padding: 0.38rem 0.68rem;
+  border-radius: 10px;
+  border: 1px solid rgba(var(--black), 0.12);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8px 22px rgba(var(--black), 0.09), 0 2px 6px rgba(var(--black), 0.04);
+  color: rgb(var(--black));
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+  transform-origin: var(--note-arrow-x, 50%) calc(100% + 6px);
+}
+
+.doodle-note.is-visible {
+  display: block;
+  pointer-events: auto;
+  animation: doodle-note-in 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.doodle-note__body {
+  position: relative;
+  display: grid;
+  padding-right: 4px;
+}
+
+.doodle-note__sizer,
+.doodle-note__typed {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.doodle-note__sizer {
+  visibility: hidden;
+}
+
+.doodle-note__caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 1em;
+  margin-left: 1.5px;
+  vertical-align: -0.14em;
+  background: currentColor;
+  animation: doodle-caret-blink 680ms steps(1) infinite;
+  transition: opacity 240ms ease;
+}
+
+.doodle-note__caret.is-done {
+  animation: none;
+  opacity: 0;
+}
+
+.doodle-note__arrow {
+  position: absolute;
+  left: var(--note-arrow-x, 50%);
+  bottom: -5px;
+  width: 9px;
+  height: 9px;
+  background: rgba(255, 255, 255, 0.96);
+  border-right: 1px solid rgba(var(--black), 0.12);
+  border-bottom: 1px solid rgba(var(--black), 0.12);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@keyframes doodle-note-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes doodle-caret-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doodle-note.is-visible {
+    animation: none;
+  }
+  .doodle-note__caret {
+    animation: none;
+  }
 }
 
 /* Home desktop scattered placement */
